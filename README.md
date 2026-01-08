@@ -15,6 +15,12 @@
 
 ## Overview
 
+## 如何基于模板开新业务（3 步）
+
+1. 复制一个模板页（`/dashboard/overview` 或 `/dashboard/product`）作为新模块起点
+2. 在 `src/mocks/demo.ts` 增加/调整 mock（normal / empty / error 三种场景）
+3. 在 `src/config/nav-config.ts` 里只新增 **一条** 菜单入口指向新页面
+
 This is an **admin dashboard starter template** built with **Next.js 16, Shadcn UI, and Tailwind CSS**.
 
 It gives you a production-ready **dashboard UI** with authentication, charts, tables, forms, and a feature-based folder structure, perfect for **SaaS apps, internal tools, and admin panels**.

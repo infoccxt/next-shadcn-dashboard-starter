@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { IconChevronRight } from '@tabler/icons-react';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 import {
   Infobar,
   InfobarContent,
@@ -13,32 +14,43 @@ import {
   InfobarTrigger,
   useInfobar
 } from '@/components/ui/infobar';
-
-// Default/fallback data when no content is set
-const defaultData = {
-  title: 'Documentation',
-  sections: [
-    {
-      title: 'Getting Started',
-      description: 'Learn how to get started with this application.',
-      links: [
-        {
-          title: 'Installation Guide',
-          url: '#'
-        }
-      ]
-    }
-  ]
-};
+import { useI18n } from '@/components/shared/i18n-provider';
 
 export function InfoSidebar({
+  className,
+  side = 'right',
   ...props
 }: React.ComponentProps<typeof Infobar>) {
+  const { t } = useI18n();
   const { content } = useInfobar();
-  const data = content || defaultData;
+  const data =
+    content ||
+    ({
+      title: t('infobar.title'),
+      sections: [
+        {
+          title: t('infobar.sections.gettingStarted.title'),
+          description: t('infobar.sections.gettingStarted.description'),
+          links: [
+            {
+              title: t('infobar.sections.gettingStarted.links.installation'),
+              url: '#'
+            }
+          ]
+        }
+      ]
+    } as const);
 
   return (
-    <Infobar {...props}>
+    <Infobar
+      side={side}
+      className={cn(
+        'fixed inset-y-0 z-50',
+        side === 'right' ? 'right-0' : 'left-0',
+        className
+      )}
+      {...props}
+    >
       <InfobarHeader className='flex flex-row items-start justify-between gap-2 border-b px-3 py-3'>
         <div className='min-w-0 flex-1'>
           <h2 className='text-lg font-semibold wrap-break-word'>
@@ -69,7 +81,7 @@ export function InfoSidebar({
                     {section.links && section.links.length > 0 && (
                       <div className='flex flex-col gap-2'>
                         <h4 className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
-                          Learn more
+                          {t('infobar.learnMore')}
                         </h4>
                         <ul className='flex flex-col gap-1.5'>
                           {section.links.map((link, linkIndex) => (
@@ -91,7 +103,7 @@ export function InfoSidebar({
                 ))
               ) : (
                 <div className='text-muted-foreground px-2 py-4 text-center text-sm'>
-                  No content available
+                  {t('infobar.empty')}
                 </div>
               )}
             </div>

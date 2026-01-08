@@ -12,10 +12,12 @@ import { useMemo } from 'react';
 import RenderResults from './render-result';
 import useThemeSwitching from './use-theme-switching';
 import { useFilteredNavItems } from '@/hooks/use-nav';
+import { useI18n } from '@/components/shared/i18n-provider';
 
 export default function KBar({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const filteredItems = useFilteredNavItems(navItems);
+  const { t } = useI18n();
 
   // These action are for the navigation
   const actions = useMemo(() => {
@@ -25,16 +27,17 @@ export default function KBar({ children }: { children: React.ReactNode }) {
     };
 
     return filteredItems.flatMap((navItem) => {
+      const navLabel = navItem.label ? t(navItem.label) : navItem.title;
       // Only include base action if the navItem has a real URL and is not just a container
       const baseAction =
         navItem.url !== '#'
           ? {
               id: `${navItem.title.toLowerCase()}Action`,
-              name: navItem.title,
+              name: navLabel,
               shortcut: navItem.shortcut,
-              keywords: navItem.title.toLowerCase(),
+              keywords: navLabel.toLowerCase(),
               section: 'Navigation',
-              subtitle: `Go to ${navItem.title}`,
+              subtitle: navLabel,
               perform: () => navigateTo(navItem.url)
             }
           : null;
@@ -43,18 +46,21 @@ export default function KBar({ children }: { children: React.ReactNode }) {
       const childActions =
         navItem.items?.map((childItem) => ({
           id: `${childItem.title.toLowerCase()}Action`,
-          name: childItem.title,
+          name: childItem.label ? t(childItem.label) : childItem.title,
           shortcut: childItem.shortcut,
-          keywords: childItem.title.toLowerCase(),
-          section: navItem.title,
-          subtitle: `Go to ${childItem.title}`,
+          keywords: (childItem.label
+            ? t(childItem.label)
+            : childItem.title
+          ).toLowerCase(),
+          section: navLabel,
+          subtitle: childItem.label ? t(childItem.label) : childItem.title,
           perform: () => navigateTo(childItem.url)
         })) ?? [];
 
       // Return only valid actions (ignoring null base actions for containers)
       return baseAction ? [baseAction, ...childActions] : childActions;
     });
-  }, [router, filteredItems]);
+  }, [router, filteredItems, t]);
 
   return (
     <KBarProvider actions={actions}>
@@ -68,12 +74,12 @@ const KBarComponent = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <KBarPortal>
-        <KBarPositioner className='bg-background/80 fixed inset-0 z-99999 p-0! backdrop-blur-sm'>
-          <KBarAnimator className='bg-card text-card-foreground relative mt-64! w-full max-w-[600px] -translate-y-12! overflow-hidden rounded-lg border shadow-lg'>
+        <KBarPositioner className='bg-background/80 fixed inset-0 z-50 flex items-start justify-center p-4 backdrop-blur-sm'>
+          <KBarAnimator className='bg-card text-card-foreground mt-16 w-full max-w-xl overflow-hidden rounded-lg border shadow-lg'>
             <div className='bg-card border-border sticky top-0 z-10 border-b'>
               <KBarSearch className='bg-card w-full border-none px-6 py-4 text-lg outline-hidden focus:ring-0 focus:ring-offset-0 focus:outline-hidden' />
             </div>
-            <div className='max-h-[400px]'>
+            <div className='max-h-96 overflow-auto'>
               <RenderResults />
             </div>
           </KBarAnimator>

@@ -12,9 +12,11 @@ import {
 import { UserAvatarProfile } from '@/components/user-avatar-profile';
 import { SignOutButton, useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
+import { useI18n } from '@/components/shared/i18n-provider';
 export function UserNav() {
   const { user } = useUser();
   const router = useRouter();
+  const { t } = useI18n();
   if (user) {
     return (
       <DropdownMenu>
@@ -42,15 +44,17 @@ export function UserNav() {
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => router.push('/dashboard/profile')}>
-              Profile
+              {t('userMenu.profile')}
             </DropdownMenuItem>
-            <DropdownMenuItem>Billing</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
-            <DropdownMenuItem>New Team</DropdownMenuItem>
+            <DropdownMenuItem>{t('userMenu.billing')}</DropdownMenuItem>
+            <DropdownMenuItem>{t('userMenu.settings')}</DropdownMenuItem>
+            <DropdownMenuItem>{t('userMenu.newTeam')}</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <SignOutButton redirectUrl='/auth/sign-in' />
+            <SignOutButton redirectUrl='/auth/sign-in'>
+              {t('userMenu.signOut')}
+            </SignOutButton>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

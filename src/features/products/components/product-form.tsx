@@ -48,7 +48,7 @@ export default function ProductForm({
   pageTitle
 }: {
   initialData: Product | null;
-  pageTitle: string;
+  pageTitle?: string;
 }) {
   const defaultValues = {
     name: initialData?.name || '',
@@ -64,19 +64,19 @@ export default function ProductForm({
 
   const router = useRouter();
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Form submission logic would be implemented here
-    console.log(values);
+  function onSubmit() {
     router.push('/dashboard/product');
   }
 
   return (
     <Card className='mx-auto w-full'>
-      <CardHeader>
-        <CardTitle className='text-left text-2xl font-bold'>
-          {pageTitle}
-        </CardTitle>
-      </CardHeader>
+      {pageTitle ? (
+        <CardHeader>
+          <CardTitle className='text-left text-2xl font-bold'>
+            {pageTitle}
+          </CardTitle>
+        </CardHeader>
+      ) : null}
       <CardContent>
         <Form
           form={form}

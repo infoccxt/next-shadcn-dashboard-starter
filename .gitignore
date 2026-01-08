@@ -28,6 +28,9 @@ yarn-error.log*
 .env*
 .env*.local
 
+# archive / references (must not be built)
+/_reference/
+
 # vercel
 .vercel
 

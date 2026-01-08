@@ -42,7 +42,7 @@ export function useFilteredNavItems(items: NavItem[]) {
       role: role ?? undefined,
       hasOrg: !!organization
     };
-  }, [organization?.id, user?.id, membership?.permissions, membership?.role]);
+  }, [organization, user, membership?.permissions, membership?.role]);
 
   // Filter items synchronously (all client-side)
   const filteredItems = useMemo(() => {
@@ -86,14 +86,7 @@ export function useFilteredNavItems(items: NavItem[]) {
 
         // For now, if plan/feature is specified, we'll need to handle it differently
         // Most navigation items won't need plan/feature checks anyway
-        if (item.access.plan || item.access.feature) {
-          // Option: Return true and let the page handle it, or use server action
-          // For now, we'll show it (page-level protection should handle it)
-          console.warn(
-            `Plan/feature checks for navigation items require server-side verification. ` +
-              `Item "${item.title}" will be shown, but page-level protection should be implemented.`
-          );
-        }
+        // Plan/feature checks should be enforced server-side; navigation remains visible.
 
         return true;
       })
@@ -134,12 +127,7 @@ export function useFilteredNavItems(items: NavItem[]) {
             }
 
             // Plan/feature checks (same warning as above)
-            if (childItem.access.plan || childItem.access.feature) {
-              console.warn(
-                `Plan/feature checks for navigation items require server-side verification. ` +
-                  `Item "${childItem.title}" will be shown, but page-level protection should be implemented.`
-              );
-            }
+            // Plan/feature checks should be enforced server-side; navigation remains visible.
 
             return true;
           });

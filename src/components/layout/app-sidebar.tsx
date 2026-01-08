@@ -1,10 +1,5 @@
 'use client';
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger
-} from '@/components/ui/collapsible';
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -23,19 +18,15 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarRail
 } from '@/components/ui/sidebar';
 import { UserAvatarProfile } from '@/components/user-avatar-profile';
-import { navItems } from '@/config/nav-config';
+import { navGroups } from '@/config/nav-config';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useOrganization, useUser } from '@clerk/nextjs';
 import { useFilteredNavItems } from '@/hooks/use-nav';
 import {
   IconBell,
-  IconChevronRight,
   IconChevronsDown,
   IconCreditCard,
   IconLogout,
@@ -47,6 +38,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
 import { Icons } from '../icons';
 import { OrgSwitcher } from '../org-switcher';
+import { Separator } from '../ui/separator';
+import { useI18n } from '@/components/shared/i18n-provider';
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -54,7 +47,12 @@ export default function AppSidebar() {
   const { user } = useUser();
   const { organization } = useOrganization();
   const router = useRouter();
-  const filteredItems = useFilteredNavItems(navItems);
+  const { t } = useI18n();
+  const businessGroup = navGroups.find((g) => g.key === 'business');
+  const templatesGroup = navGroups.find((g) => g.key === 'templates');
+
+  const businessItems = useFilteredNavItems(businessGroup?.items ?? []);
+  const templateItems = useFilteredNavItems(templatesGroup?.items ?? []);
 
   React.useEffect(() => {
     // Side effects based on sidebar state changes
@@ -66,64 +64,78 @@ export default function AppSidebar() {
         <OrgSwitcher />
       </SidebarHeader>
       <SidebarContent className='overflow-x-hidden'>
-        <SidebarGroup>
-          <SidebarGroupLabel>Overview</SidebarGroupLabel>
-          <SidebarMenu>
-            {filteredItems.map((item) => {
-              const Icon = item.icon ? Icons[item.icon] : Icons.logo;
-              return item?.items && item?.items?.length > 0 ? (
-                <Collapsible
-                  key={item.title}
-                  asChild
-                  defaultOpen={item.isActive}
-                  className='group/collapsible'
-                >
-                  <SidebarMenuItem>
-                    <CollapsibleTrigger asChild>
-                      <SidebarMenuButton
-                        tooltip={item.title}
-                        isActive={pathname === item.url}
-                      >
-                        {item.icon && <Icon />}
-                        <span>{item.title}</span>
-                        <IconChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
-                      </SidebarMenuButton>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <SidebarMenuSub>
-                        {item.items?.map((subItem) => (
-                          <SidebarMenuSubItem key={subItem.title}>
-                            <SidebarMenuSubButton
-                              asChild
-                              isActive={pathname === subItem.url}
-                            >
-                              <Link href={subItem.url}>
-                                <span>{subItem.title}</span>
-                              </Link>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
-                      </SidebarMenuSub>
-                    </CollapsibleContent>
-                  </SidebarMenuItem>
-                </Collapsible>
-              ) : (
-                <SidebarMenuItem key={item.title}>
+        <div className='flex h-full flex-col'>
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              {t(businessGroup?.titleKey ?? 'sidebar.business')}
+            </SidebarGroupLabel>
+            <SidebarMenu>
+              {businessItems.length === 0 ? (
+                <SidebarMenuItem>
                   <SidebarMenuButton
-                    asChild
-                    tooltip={item.title}
-                    isActive={pathname === item.url}
+                    type='button'
+                    disabled
+                    className='text-muted-foreground justify-start'
                   >
-                    <Link href={item.url}>
-                      <Icon />
-                      <span>{item.title}</span>
-                    </Link>
+                    <span>{t('sidebar.comingSoon')}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-              );
-            })}
-          </SidebarMenu>
-        </SidebarGroup>
+              ) : (
+                businessItems.map((item) => {
+                  const Icon = item.icon ? Icons[item.icon] : Icons.logo;
+                  const isActive = pathname === item.url;
+                  const label = item.label ? t(item.label) : item.title;
+
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        tooltip={label}
+                        isActive={isActive}
+                      >
+                        <Link href={item.url}>
+                          <Icon />
+                          <span>{label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })
+              )}
+            </SidebarMenu>
+          </SidebarGroup>
+
+          <div className='mt-auto'>
+            <Separator className='my-2' />
+            <SidebarGroup>
+              <SidebarGroupLabel>
+                {t(templatesGroup?.titleKey ?? 'sidebar.templates')}
+              </SidebarGroupLabel>
+              <SidebarMenu>
+                {templateItems.map((item) => {
+                  const Icon = item.icon ? Icons[item.icon] : Icons.logo;
+                  const isActive = pathname === item.url;
+                  const label = item.label ? t(item.label) : item.title;
+
+                  return (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        tooltip={label}
+                        isActive={isActive}
+                      >
+                        <Link href={item.url}>
+                          <Icon />
+                          <span>{label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
+              </SidebarMenu>
+            </SidebarGroup>
+          </div>
+        </div>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
@@ -145,7 +157,7 @@ export default function AppSidebar() {
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+                className='w-56 rounded-lg'
                 side='bottom'
                 align='end'
                 sideOffset={4}
@@ -168,25 +180,27 @@ export default function AppSidebar() {
                     onClick={() => router.push('/dashboard/profile')}
                   >
                     <IconUserCircle className='mr-2 h-4 w-4' />
-                    Profile
+                    {t('userMenu.profile')}
                   </DropdownMenuItem>
                   {organization && (
                     <DropdownMenuItem
                       onClick={() => router.push('/dashboard/billing')}
                     >
                       <IconCreditCard className='mr-2 h-4 w-4' />
-                      Billing
+                      {t('userMenu.billing')}
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuItem>
                     <IconBell className='mr-2 h-4 w-4' />
-                    Notifications
+                    {t('userMenu.notifications')}
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>
                   <IconLogout className='mr-2 h-4 w-4' />
-                  <SignOutButton redirectUrl='/auth/sign-in' />
+                  <SignOutButton redirectUrl='/auth/sign-in'>
+                    {t('userMenu.signOut')}
+                  </SignOutButton>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

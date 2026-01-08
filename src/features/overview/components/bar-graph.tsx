@@ -196,7 +196,7 @@ export function BarGraph() {
       <CardContent className='px-2 pt-4 sm:px-6 sm:pt-6'>
         <ChartContainer
           config={chartConfig}
-          className='aspect-auto h-[250px] w-full'
+          className='aspect-auto h-64 w-full'
         >
           <BarChart
             data={chartData}
@@ -238,7 +238,7 @@ export function BarGraph() {
               cursor={{ fill: 'var(--primary)', opacity: 0.1 }}
               content={
                 <ChartTooltipContent
-                  className='w-[150px]'
+                  className='w-40'
                   nameKey='views'
                   labelFormatter={(value) => {
                     return new Date(value).toLocaleDateString('en-US', {
