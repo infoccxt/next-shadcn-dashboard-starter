@@ -1,0 +1,6 @@
+{
+  "scripts": {
+    "setup": "ln -sf $CONDUCTOR_ROOT_PATH/node_modules node_modules && ln -sf $CONDUCTOR_ROOT_PATH/.next .next 2>/dev/null || true && [ -f $CONDUCTOR_ROOT_PATH/.env ] && cp $CONDUCTOR_ROOT_PATH/.env .env || true",
+    "run": "npm run dev"
+  }
+}
