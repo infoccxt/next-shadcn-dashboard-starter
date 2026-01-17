@@ -1,6 +1,5 @@
 import { Product } from '@/constants/data';
-
-type ScenarioKind = 'normal' | 'empty' | 'error';
+import type { ScenarioKind } from '@/mocks/scenario';
 
 type Activity = {
   id: string;

@@ -42,7 +42,29 @@ export const navGroups: NavGroup[] = [
   {
     key: 'business',
     titleKey: 'sidebar.business',
-    items: []
+    items: [
+      {
+        title: 'Home',
+        label: 'sidebar.home',
+        url: '/dashboard/ontology/home',
+        icon: 'dashboard',
+        isActive: false
+      },
+      {
+        title: 'Home 2',
+        label: 'sidebar.home2',
+        url: '/dashboard/home',
+        icon: 'dashboard',
+        isActive: false
+      },
+      {
+        title: 'Ontology',
+        label: 'sidebar.ontology',
+        url: '/dashboard/ontology/object-types',
+        icon: 'dashboard',
+        isActive: false
+      }
+    ]
   },
   {
     key: 'templates',
@@ -63,8 +85,7 @@ export const navGroups: NavGroup[] = [
         url: '/dashboard/product',
         icon: 'product',
         shortcut: ['p', 'p'],
-        isActive: false,
-        items: []
+        isActive: false
       }
     ]
   }

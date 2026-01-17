@@ -11,8 +11,11 @@ export const dictionaries = {
       business: '业务',
       templates: '模板',
       comingSoon: '敬请期待',
+      home: '首页',
+      home2: '首页2',
       overview: 'Overview',
-      product: 'Product'
+      product: 'Product',
+      ontology: '本体'
     },
     header: {
       search: '搜索…',
@@ -117,6 +120,81 @@ export const dictionaries = {
       view: 'View',
       edit: 'Edit'
     },
+    ontology: {
+      objectTypes: {
+        title: '对象类型',
+        description: '管理系统中的对象类型定义',
+        createButton: '新建对象类型',
+        editButton: '编辑',
+        disableButton: '禁用',
+        enableButton: '启用',
+        columns: {
+          name: '名称',
+          identifier: '英文标识',
+          status: '状态',
+          updatedAt: '更新时间',
+          actions: '操作'
+        },
+        form: {
+          name: '名称',
+          identifier: '英文标识',
+          description: '描述',
+          status: '状态'
+        },
+        status: {
+          active: '启用中',
+          disabled: '已禁用',
+          label: '全部状态'
+        },
+        confirm: {
+          disableTitle: '禁用对象类型',
+          disableMessage: '确认禁用该对象类型吗？',
+          enableTitle: '启用对象类型',
+          enableMessage: '确认启用该对象类型吗？'
+        },
+        empty: '暂无对象类型',
+        error: '加载失败'
+      },
+      properties: {
+        title: '属性',
+        description: '管理对象属性的元数据定义'
+      },
+      linkTypes: {
+        title: '链接类型',
+        description: '定义对象之间的关系类型'
+      },
+      actionTypes: {
+        title: '动作类型',
+        description: '定义可在对象上执行的动作',
+        newButton: '新建动作类型',
+        columns: {
+          name: '名称',
+          operation: '操作类型',
+          objectType: '对象类型',
+          createdBy: '创建人',
+          createdAt: '创建时间',
+          status: '状态'
+        },
+        tabs: {
+          overview: '概览',
+          rules: '规则',
+          form: '表单'
+        },
+        status: {
+          active: '启用',
+          experimental: '实验性'
+        },
+        overview: '概览',
+        empty: '暂无动作类型',
+        error: '加载失败'
+      },
+      functions: {
+        title: '函数',
+        description: '管理系统中的自定义函数'
+      },
+      error: '加载失败',
+      comingSoon: '敬请期待'
+    },
     meta: {
       description: '企业级系统模板',
       templateTitle: '模板'
@@ -130,8 +208,11 @@ export const dictionaries = {
       business: 'Business',
       templates: 'Templates',
       comingSoon: 'Coming soon',
+      home: 'Home',
+      home2: 'Home 2',
       overview: 'Overview',
-      product: 'Product'
+      product: 'Product',
+      ontology: 'Ontology'
     },
     header: {
       search: 'Search…',
@@ -235,6 +316,81 @@ export const dictionaries = {
     common: {
       view: 'View',
       edit: 'Edit'
+    },
+    ontology: {
+      objectTypes: {
+        title: 'Object Types',
+        description: 'Manage object type definitions in the system',
+        createButton: 'New Object Type',
+        editButton: 'Edit',
+        disableButton: 'Disable',
+        enableButton: 'Enable',
+        columns: {
+          name: 'Name',
+          identifier: 'Identifier',
+          status: 'Status',
+          updatedAt: 'Updated',
+          actions: 'Actions'
+        },
+        form: {
+          name: 'Name',
+          identifier: 'Identifier',
+          description: 'Description',
+          status: 'Status'
+        },
+        status: {
+          active: 'Active',
+          disabled: 'Disabled',
+          label: 'All Status'
+        },
+        confirm: {
+          disableTitle: 'Disable Object Type',
+          disableMessage: 'Are you sure you want to disable this object type?',
+          enableTitle: 'Enable Object Type',
+          enableMessage: 'Are you sure you want to enable this object type?'
+        },
+        empty: 'No object types',
+        error: 'Failed to load'
+      },
+      properties: {
+        title: 'Properties',
+        description: 'Manage metadata definitions for object attributes'
+      },
+      linkTypes: {
+        title: 'Link Types',
+        description: 'Define relationship types between objects'
+      },
+      actionTypes: {
+        title: 'Action Types',
+        description: 'Define actions that can be performed on objects',
+        newButton: 'New Action Type',
+        columns: {
+          name: 'Name',
+          operation: 'Operation',
+          objectType: 'Object Type',
+          createdBy: 'Created By',
+          createdAt: 'Created At',
+          status: 'Status'
+        },
+        tabs: {
+          overview: 'Overview',
+          rules: 'Rules',
+          form: 'Form'
+        },
+        status: {
+          active: 'Active',
+          experimental: 'Experimental'
+        },
+        overview: 'Overview',
+        empty: 'No action types',
+        error: 'Failed to load'
+      },
+      functions: {
+        title: 'Functions',
+        description: 'Manage custom functions in the system'
+      },
+      error: 'Failed to load',
+      comingSoon: 'Coming soon'
     },
     meta: {
       description: 'Enterprise system template',

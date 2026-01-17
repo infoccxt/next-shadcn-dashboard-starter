@@ -19,7 +19,7 @@ type I18nContextValue = {
   lang: AppLang;
   setLang: (lang: AppLang) => void;
   dict: Dictionary;
-  t: (key: string) => string;
+  t: (keyOrEn: string, zh?: string) => string;
 };
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -59,7 +59,19 @@ export function I18nProvider({
   }, [lang]);
 
   const dict = useMemo(() => getDictionary(lang), [lang]);
-  const t = useMemo(() => (key: string) => translate(dict, key), [dict]);
+  const t = useMemo(
+    () => (keyOrEn: string, zh?: string) => {
+      // Support both single key and (en, zh) parameter calling styles
+      if (zh !== undefined) {
+        // Old style: t("English", "中文")
+        // Return Chinese by default, English only for en-US
+        return lang === 'en-US' ? keyOrEn : zh;
+      }
+      // New style: t("key")
+      return translate(dict, keyOrEn);
+    },
+    [dict, lang]
+  );
 
   const value = useMemo<I18nContextValue>(
     () => ({

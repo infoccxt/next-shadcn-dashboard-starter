@@ -40,6 +40,9 @@ import { Icons } from '../icons';
 import { OrgSwitcher } from '../org-switcher';
 import { Separator } from '../ui/separator';
 import { useI18n } from '@/components/shared/i18n-provider';
+import { LanguageSwitcher } from './language-switcher';
+import { ThemeSelector } from '../theme-selector';
+import { ModeToggle } from './ThemeToggle/theme-toggle';
 
 export default function AppSidebar() {
   const pathname = usePathname();
@@ -139,6 +142,17 @@ export default function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <div className='flex flex-col gap-2 py-2'>
+              <div className='flex items-center justify-center'>
+                <LanguageSwitcher />
+              </div>
+              <div className='flex items-center justify-center gap-2 group-data-[collapsible=icon]:flex-col'>
+                <ModeToggle />
+                <ThemeSelector />
+              </div>
+            </div>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

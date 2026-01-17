@@ -1,4 +1,4 @@
-# AGENTS.md — TEMPLATE HARD RULES (v0.1)
+# AGENTS.md — TEMPLATE HARD RULES (v0.1.3)
 
 This repository is a **v0.1 template**.
 Agents MUST follow these rules strictly. Violations are NOT acceptable.
@@ -15,7 +15,7 @@ DO NOT edit anything under:
 
 ## 2) 目录与架构（模板约束）
 
-### 2.1 shared 层只允许“无业务语义”的壳/包装
+### 2.1 shared 层只允许"无业务语义"的壳/包装
 `src/components/shared/**` ONLY for:
 
 - PageContainer / PageHeader
@@ -52,7 +52,7 @@ Keep using the existing `dashboard` routing structure.
 Sidebar MUST have exactly 2 sections:
 
 1) **业务**
-- ONLY one disabled item: **敬请期待**
+- ONLY one item: **本体** (route: `/dashboard/ontology/object-types`)
 - NO submenus
 - NO collapsible tree
 
@@ -63,17 +63,145 @@ Do NOT add other template entries without explicit request.
 
 ────────────────────────────────────────
 
-## 4) 数据（Mock 统一入口）
+## 4) 数据（Mock 组织规范）
 
-ALL mock data MUST live in:
-`src/mocks/demo.ts`
+### 4.1 文件组织原则
 
-Mock APIs MUST support:
-- normal
-- empty
-- error
+**一个主页面 = 一个 Mock 文件**
 
-DO NOT scatter mock data across files.
+Mock data MUST live in:
+`src/mocks/**`
+
+Naming convention:
+- `demo-{module}.ts` - Main module data (e.g., `demo-ontology.ts`, `demo-billing.ts`)
+- `demo.ts` - Template data (Product, Overview)
+
+### 4.2 文件结构
+
+**Flat structure (recommended for most projects):**
+```
+src/mocks/
+├── demo.ts                  # Template: Product, Overview
+├── demo-ontology.ts         # Ontology module
+├── demo-billing.ts          # Billing module  
+└── demo-analytics.ts        # Analytics module
+```
+
+**Directory structure (for complex modules with many entities):**
+```
+src/mocks/
+├── demo.ts
+├── ontology/
+│   ├── index.ts            # Re-export all
+│   ├── object-types.ts
+│   ├── properties.ts
+│   └── link-types.ts
+└── billing/
+    ├── index.ts
+    └── invoices.ts
+```
+
+### 4.3 数据引用规范
+
+**Rule 1: 共享类型定义**
+```typescript
+// ✅ CORRECT: Define shared types once
+// src/types/ontology.ts
+export interface ObjectType {
+  id: string;
+  name: string;
+}
+
+// src/mocks/demo-ontology.ts
+import type { ObjectType } from '@/types/ontology';
+```
+
+**Rule 2: 跨文件数据引用**
+```typescript
+// ✅ CORRECT: Import related data, avoid duplication
+// src/mocks/demo-properties.ts
+import { mockObjectTypes } from './demo-ontology';
+
+export function getProperties() {
+  return mockObjectTypes.map(ot => ({
+    objectTypeId: ot.id,  // Reference by ID
+    objectTypeName: ot.name
+  }));
+}
+```
+
+**Rule 3: 避免循环依赖**
+```typescript
+// ❌ WRONG: Circular dependency
+// demo-a.ts imports from demo-b.ts
+// demo-b.ts imports from demo-a.ts
+
+// ✅ CORRECT: Extract shared data to separate file
+// src/mocks/shared/base-data.ts
+export const baseIds = { /* ... */ };
+```
+
+### 4.4 Mock API 函数规范
+
+**All mock functions MUST support 3 states:**
+```typescript
+export function getObjectTypes(
+  scenario: 'normal' | 'empty' | 'error' = 'normal'
+) {
+  if (scenario === 'error') {
+    return { error: 'Failed to load' };
+  }
+  if (scenario === 'empty') {
+    return { items: [], total: 0 };
+  }
+  return { items: mockData, total: mockData.length };
+}
+```
+
+**Use typed returns:**
+```typescript
+export function getObjectTypes(): {
+  items: ObjectType[];
+  total: number;
+} | { error: string } {
+  // ...
+}
+```
+
+**Consistent naming:**
+```typescript
+// Pattern: get{EntityName}(s)
+getObjectTypes()   // List
+getObjectType()    // Single item
+createObjectType() // Create
+updateObjectType() // Update
+deleteObjectType() // Delete
+```
+
+### 4.5 数据一致性
+
+**IDs must be unique and deterministic:**
+```typescript
+// ✅ CORRECT: Consistent ID format
+const OBJECT_TYPE_IDS = {
+  EMPLOYEE: 'ot-001',
+  DEPARTMENT: 'ot-002'
+} as const;
+
+// Reference across files
+export const mockProperties = [
+  { id: 'prop-001', objectTypeId: OBJECT_TYPE_IDS.EMPLOYEE }
+];
+```
+
+### 4.6 禁止事项
+
+❌ DO NOT:
+- Inline mock data in components
+- Duplicate data across mock files  
+- Create circular dependencies
+- Use random/dynamic IDs (must be deterministic)
+- Mix Chinese and English in data (use i18n keys)
 
 ────────────────────────────────────────
 
