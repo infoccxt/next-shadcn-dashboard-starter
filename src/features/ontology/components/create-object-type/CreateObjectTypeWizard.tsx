@@ -18,6 +18,14 @@ import {
   XMarkIcon
 } from '@heroicons/react/24/outline';
 
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle
+} from '@/components/ui/drawer';
+
 import { useI18n } from '@/components/shared/i18n-provider';
 import type { ObjectType } from '@/features/ontology/types';
 import {
@@ -267,6 +275,7 @@ function makeId() {
 
 export function CreateObjectTypeWizard({ onClose, onCreate }: Props) {
   const { t } = useI18n();
+  const [open, setOpen] = useState(true);
   const [step, setStep] = useState<Step>(1);
 
   const keyHelpText = t(
@@ -377,26 +386,29 @@ export function CreateObjectTypeWizard({ onClose, onCreate }: Props) {
     ICON_OPTIONS.find((item) => item.id === selectedIconId)?.Icon ??
     Squares2X2Icon;
 
-  return (
-    <div className='fixed inset-0 z-[100] flex items-center justify-center p-4'>
-      <div
-        className='bg-background/80 absolute inset-0 backdrop-blur-sm'
-        onClick={onClose}
-      />
+  const handleOpenChange = (nextOpen: boolean) => {
+    setOpen(nextOpen);
+    if (!nextOpen) {
+      onClose();
+    }
+  };
 
-      <div className='border-border bg-card relative z-[101] flex h-[90vh] max-h-[900px] w-full max-w-[1200px] flex-col overflow-hidden rounded-lg border shadow-2xl'>
-        <header className='border-border flex items-center justify-between border-b px-4 py-3'>
-          <p className='text-foreground text-sm font-semibold'>
+  return (
+    <Drawer open={open} onOpenChange={handleOpenChange} direction='right'>
+      <DrawerContent className='border-border bg-card data-[vaul-drawer-direction=right]:h-full data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:max-w-5xl data-[vaul-drawer-direction=right]:sm:max-w-6xl flex flex-col overflow-hidden border-l shadow-2xl'>
+        <DrawerHeader className='border-border flex items-center justify-between border-b px-4 py-3'>
+          <DrawerTitle className='text-sm font-semibold'>
             {t('Create a new object type', '创建新的对象类型')}
-          </p>
-          <button
-            type='button'
-            className='text-muted-foreground hover:bg-accent hover:text-foreground rounded-md p-2'
-            onClick={onClose}
-          >
-            <XMarkIcon className='h-5 w-5' />
-          </button>
-        </header>
+          </DrawerTitle>
+          <DrawerClose asChild>
+            <button
+              type='button'
+              className='text-muted-foreground hover:bg-accent hover:text-foreground rounded-md p-2'
+            >
+              <XMarkIcon className='h-5 w-5' />
+            </button>
+          </DrawerClose>
+        </DrawerHeader>
 
         <div className='flex min-h-0 flex-1'>
           <aside className='border-border bg-muted w-56 border-r'>
@@ -1209,7 +1221,7 @@ export function CreateObjectTypeWizard({ onClose, onCreate }: Props) {
             )}
           </main>
         </div>
-      </div>
+      </DrawerContent>
 
       <DatasetPickerModal
         open={datasetModalOpen}
@@ -1231,6 +1243,6 @@ export function CreateObjectTypeWizard({ onClose, onCreate }: Props) {
           setFolderModalOpen(false);
         }}
       />
-    </div>
+    </Drawer>
   );
 }
