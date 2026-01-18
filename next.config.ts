@@ -1,8 +1,30 @@
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs';
+import path from 'node:path';
 
 // Define the base Next.js configuration
+const turbopackAliases = {
+  '@my-saas': './external/my-saas/src',
+  react: './node_modules/react',
+  'react-dom': './node_modules/react-dom',
+  'react/jsx-runtime': './node_modules/react/jsx-runtime',
+  'react/jsx-dev-runtime': './node_modules/react/jsx-dev-runtime'
+};
+
+const webpackAliases = Object.fromEntries(
+  Object.entries(turbopackAliases).map(([key, value]) => [
+    key,
+    path.resolve(process.cwd(), value)
+  ])
+);
+
 const baseConfig: NextConfig = {
+  experimental: {
+    externalDir: true
+  },
+  turbopack: {
+    resolveAlias: turbopackAliases
+  },
   images: {
     remotePatterns: [
       {
@@ -22,7 +44,16 @@ const baseConfig: NextConfig = {
       }
     ]
   },
-  transpilePackages: ['geist']
+  transpilePackages: ['geist'],
+  webpack: (config) => {
+    config.resolve = config.resolve ?? {};
+    config.resolve.alias = {
+      ...(config.resolve.alias ?? {}),
+      ...webpackAliases
+    };
+
+    return config;
+  }
 };
 
 let configWithPlugins = baseConfig;

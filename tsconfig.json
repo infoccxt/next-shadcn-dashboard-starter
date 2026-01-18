@@ -24,6 +24,9 @@
       ],
       "~/*": [
         "./public/*"
+      ],
+      "@my-saas/*": [
+        "./external/my-saas/src/*"
       ]
     },
     "incremental": true,
@@ -42,7 +45,8 @@
   ],
   "exclude": [
     "node_modules",
-    "_reference"
+    "_reference",
+    "external/my-saas/_reference"
   ],
   "moduleResolution": [
     "node_modules",

@@ -46,14 +46,7 @@ export const navGroups: NavGroup[] = [
       {
         title: 'Home',
         label: 'sidebar.home',
-        url: '/dashboard/ontology/home',
-        icon: 'dashboard',
-        isActive: false
-      },
-      {
-        title: 'Home 2',
-        label: 'sidebar.home2',
-        url: '/dashboard/home',
+        url: '/dashboard/overview',
         icon: 'dashboard',
         isActive: false
       },
@@ -61,6 +54,13 @@ export const navGroups: NavGroup[] = [
         title: 'Ontology',
         label: 'sidebar.ontology',
         url: '/dashboard/ontology/object-types',
+        icon: 'dashboard',
+        isActive: false
+      },
+      {
+        title: 'Data Connection',
+        label: 'sidebar.dataConnection',
+        url: '/dashboard/home',
         icon: 'dashboard',
         isActive: false
       }
