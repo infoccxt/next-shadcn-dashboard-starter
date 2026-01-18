@@ -1,5 +1,9 @@
 import { Product } from '@/constants/data';
 import type { ScenarioKind } from '@/mocks/scenario';
+import type {
+  OverviewFeatureCard,
+  OverviewOntologyPreview
+} from '@/types/overview';
 
 type Activity = {
   id: string;
@@ -152,4 +156,102 @@ export function getProductRelated(id: number, kind: ScenarioKind = 'normal') {
   return {
     related: baseRelated.map((r, idx) => ({ ...r, id: `${r.id}-${id}-${idx}` }))
   };
+}
+
+const OVERVIEW_FEATURE_IDS = {
+  CONNECT: 'ovf-001',
+  SPACE: 'ovf-002',
+  OBJECT_TYPES: 'ovf-003',
+  LINK_TYPES: 'ovf-004',
+  ACTION_TYPES: 'ovf-005'
+} as const;
+
+const OVERVIEW_METRIC_IDS = {
+  OBJECT_TYPES: 'ovm-001',
+  LINK_TYPES: 'ovm-002',
+  ACTION_TYPES: 'ovm-003',
+  PROPERTIES: 'ovm-004'
+} as const;
+
+const overviewFeatureCards: OverviewFeatureCard[] = [
+  {
+    id: OVERVIEW_FEATURE_IDS.CONNECT,
+    titleKey: 'templates.overview.features.connect.title',
+    descriptionKey: 'templates.overview.features.connect.description'
+  },
+  {
+    id: OVERVIEW_FEATURE_IDS.SPACE,
+    titleKey: 'templates.overview.features.space.title',
+    descriptionKey: 'templates.overview.features.space.description'
+  },
+  {
+    id: OVERVIEW_FEATURE_IDS.OBJECT_TYPES,
+    titleKey: 'templates.overview.features.objectTypes.title',
+    descriptionKey: 'templates.overview.features.objectTypes.description'
+  },
+  {
+    id: OVERVIEW_FEATURE_IDS.LINK_TYPES,
+    titleKey: 'templates.overview.features.linkTypes.title',
+    descriptionKey: 'templates.overview.features.linkTypes.description'
+  },
+  {
+    id: OVERVIEW_FEATURE_IDS.ACTION_TYPES,
+    titleKey: 'templates.overview.features.actionTypes.title',
+    descriptionKey: 'templates.overview.features.actionTypes.description'
+  }
+];
+
+const overviewOntologyPreview: OverviewOntologyPreview = {
+  id: 'ovp-001',
+  titleKey: 'templates.overview.ontologyPreview.title',
+  descriptionKey: 'templates.overview.ontologyPreview.description',
+  metrics: [
+    {
+      id: OVERVIEW_METRIC_IDS.OBJECT_TYPES,
+      labelKey: 'templates.overview.ontologyPreview.metrics.objectTypes',
+      value: 28
+    },
+    {
+      id: OVERVIEW_METRIC_IDS.LINK_TYPES,
+      labelKey: 'templates.overview.ontologyPreview.metrics.linkTypes',
+      value: 64
+    },
+    {
+      id: OVERVIEW_METRIC_IDS.ACTION_TYPES,
+      labelKey: 'templates.overview.ontologyPreview.metrics.actionTypes',
+      value: 12
+    },
+    {
+      id: OVERVIEW_METRIC_IDS.PROPERTIES,
+      labelKey: 'templates.overview.ontologyPreview.metrics.properties',
+      value: 136
+    }
+  ]
+};
+
+export function getOverviewFeatureCards(kind: ScenarioKind = 'normal'):
+  | {
+      items: OverviewFeatureCard[];
+      total: number;
+    }
+  | { error: string } {
+  if (kind === 'error') {
+    return { error: 'Failed to load overview feature cards.' };
+  }
+  if (kind === 'empty') {
+    return { items: [], total: 0 };
+  }
+  return { items: overviewFeatureCards, total: overviewFeatureCards.length };
+}
+
+export function getOverviewOntologyPreview(
+  kind: ScenarioKind = 'normal'
+): { item: OverviewOntologyPreview | null } | { error: string } {
+  if (kind === 'error') {
+    return { error: 'Failed to load overview ontology preview.' };
+  }
+  if (kind === 'empty') {
+    return { item: null };
+  }
+  return { item: overviewOntologyPreview };
 }

@@ -53,6 +53,7 @@ export default function AppSidebar() {
   const { t } = useI18n();
   const businessGroup = navGroups.find((g) => g.key === 'business');
   const templatesGroup = navGroups.find((g) => g.key === 'templates');
+  const showUserMenu = !!user;
 
   const businessItems = useFilteredNavItems(businessGroup?.items ?? []);
   const templateItems = useFilteredNavItems(templatesGroup?.items ?? []);
@@ -153,72 +154,70 @@ export default function AppSidebar() {
               </div>
             </div>
           </SidebarMenuItem>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size='lg'
-                  className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
-                >
-                  {user && (
+          {showUserMenu ? (
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    size='lg'
+                    className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+                  >
                     <UserAvatarProfile
                       className='h-8 w-8 rounded-lg'
                       showInfo
                       user={user}
                     />
-                  )}
-                  <IconChevronsDown className='ml-auto size-4' />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className='w-56 rounded-lg'
-                side='bottom'
-                align='end'
-                sideOffset={4}
-              >
-                <DropdownMenuLabel className='p-0 font-normal'>
-                  <div className='px-1 py-1.5'>
-                    {user && (
+                    <IconChevronsDown className='ml-auto size-4' />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className='w-56 rounded-lg'
+                  side='bottom'
+                  align='end'
+                  sideOffset={4}
+                >
+                  <DropdownMenuLabel className='p-0 font-normal'>
+                    <div className='px-1 py-1.5'>
                       <UserAvatarProfile
                         className='h-8 w-8 rounded-lg'
                         showInfo
                         user={user}
                       />
-                    )}
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
 
-                <DropdownMenuGroup>
-                  <DropdownMenuItem
-                    onClick={() => router.push('/dashboard/profile')}
-                  >
-                    <IconUserCircle className='mr-2 h-4 w-4' />
-                    {t('userMenu.profile')}
-                  </DropdownMenuItem>
-                  {organization && (
+                  <DropdownMenuGroup>
                     <DropdownMenuItem
-                      onClick={() => router.push('/dashboard/billing')}
+                      onClick={() => router.push('/dashboard/profile')}
                     >
-                      <IconCreditCard className='mr-2 h-4 w-4' />
-                      {t('userMenu.billing')}
+                      <IconUserCircle className='mr-2 h-4 w-4' />
+                      {t('userMenu.profile')}
                     </DropdownMenuItem>
-                  )}
+                    {organization && (
+                      <DropdownMenuItem
+                        onClick={() => router.push('/dashboard/billing')}
+                      >
+                        <IconCreditCard className='mr-2 h-4 w-4' />
+                        {t('userMenu.billing')}
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem>
+                      <IconBell className='mr-2 h-4 w-4' />
+                      {t('userMenu.notifications')}
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem>
-                    <IconBell className='mr-2 h-4 w-4' />
-                    {t('userMenu.notifications')}
+                    <IconLogout className='mr-2 h-4 w-4' />
+                    <SignOutButton redirectUrl='/auth/sign-in'>
+                      {t('userMenu.signOut')}
+                    </SignOutButton>
                   </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <IconLogout className='mr-2 h-4 w-4' />
-                  <SignOutButton redirectUrl='/auth/sign-in'>
-                    {t('userMenu.signOut')}
-                  </SignOutButton>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          ) : null}
         </SidebarMenu>
       </SidebarFooter>
       <SidebarRail />

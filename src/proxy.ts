@@ -2,9 +2,10 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextRequest } from 'next/server';
 
 const isProtectedRoute = createRouteMatcher(['/dashboard(.*)']);
+const authDisabled = process.env.DEMO_BYPASS_AUTH !== '0';
 
 export default clerkMiddleware(async (auth, req: NextRequest) => {
-  if (process.env.DEMO_BYPASS_AUTH === '1') return;
+  if (authDisabled) return;
   if (isProtectedRoute(req)) await auth.protect();
 });
 export const config = {

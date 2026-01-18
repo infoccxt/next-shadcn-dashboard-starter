@@ -13,9 +13,10 @@ export const dictionaries = {
       comingSoon: '敬请期待',
       home: '首页',
       home2: '首页2',
-      overview: 'Overview',
+      overview: '概览',
       product: 'Product',
-      ontology: '本体'
+      ontology: '本体',
+      dataConnection: '数据连接'
     },
     header: {
       search: '搜索…',
@@ -38,7 +39,51 @@ export const dictionaries = {
     templates: {
       overview: {
         title: '企业级系统',
-        description: '综合模板：卡片、图表与区块排布示例。'
+        description: '以本体为核心的企业级数据与语义建模平台。',
+        heroAlt: '数据连接与语义建模流程示意图',
+        features: {
+          connect: {
+            title: '连接数据源',
+            description:
+              '将分散数据汇聚至平台，打通数据孤岛，自动解析元数据并 AI 生成语义化描述。'
+          },
+          space: {
+            title: '创建本体空间',
+            description:
+              '创建组织的数字孪生，容纳对象类型、链接类型、动作类型的语义容器。'
+          },
+          objectTypes: {
+            title: '定义对象类型',
+            description:
+              '建模现实世界的实体与事件，建立业务概念模型，定义对象属性。'
+          },
+          linkTypes: {
+            title: '定义链接类型',
+            description:
+              '建立对象之间的语义关系，定义链接的基数与约束，编织业务关联网络。'
+          },
+          actionTypes: {
+            title: '定义动作类型',
+            description:
+              '封装业务操作与逻辑，定义动作类型与函数，编排自动化工作流，让数据驱动智能决策与行动。'
+          }
+        },
+        ontologyPreview: {
+          title: '本体卡片预览',
+          description: '统计资源数目，快速了解当前模型规模。',
+          metrics: {
+            objectTypes: '对象类型',
+            linkTypes: '链接类型',
+            actionTypes: '动作类型',
+            properties: '属性'
+          }
+        },
+        states: {
+          empty: '暂无内容',
+          emptyDescription: '当前暂无可展示的数据。',
+          error: '加载失败',
+          errorDescription: '数据加载失败，请稍后再试。'
+        }
       },
       list: {
         title: '列表模板',
@@ -212,7 +257,8 @@ export const dictionaries = {
       home2: 'Home 2',
       overview: 'Overview',
       product: 'Product',
-      ontology: 'Ontology'
+      ontology: 'Ontology',
+      dataConnection: 'Data connection'
     },
     header: {
       search: 'Search…',
@@ -235,7 +281,51 @@ export const dictionaries = {
     templates: {
       overview: {
         title: 'Enterprise System',
-        description: 'Composite template: cards, charts and sections.'
+        description: 'An ontology-first platform for enterprise data modeling.',
+        heroAlt: 'Data integration and semantic modeling flow illustration',
+        features: {
+          connect: {
+            title: 'Connect data sources',
+            description:
+              'Unify distributed data, break silos, parse metadata automatically, and generate semantic descriptions with AI.'
+          },
+          space: {
+            title: 'Create ontology space',
+            description:
+              'Build a digital twin for your organization to host object, link, and action semantics.'
+          },
+          objectTypes: {
+            title: 'Define object types',
+            description:
+              'Model real-world entities and events, establish concepts, and define object properties.'
+          },
+          linkTypes: {
+            title: 'Define link types',
+            description:
+              'Create semantic relationships between objects with cardinality and constraints.'
+          },
+          actionTypes: {
+            title: 'Define action types',
+            description:
+              'Package business logic into actions and functions to orchestrate automated workflows.'
+          }
+        },
+        ontologyPreview: {
+          title: 'Ontology card preview',
+          description: 'Resource totals to summarize the current model scale.',
+          metrics: {
+            objectTypes: 'Object types',
+            linkTypes: 'Link types',
+            actionTypes: 'Action types',
+            properties: 'Properties'
+          }
+        },
+        states: {
+          empty: 'No content yet',
+          emptyDescription: 'There is no data to display at the moment.',
+          error: 'Failed to load',
+          errorDescription: 'Unable to load data. Please try again later.'
+        }
       },
       list: {
         title: 'List template',

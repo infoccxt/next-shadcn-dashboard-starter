@@ -52,7 +52,10 @@ Keep using the existing `dashboard` routing structure.
 Sidebar MUST have exactly 2 sections:
 
 1) **业务**
-- ONLY one item: **本体** (route: `/dashboard/ontology/object-types`)
+- ONLY three items (order fixed):
+  - **首页** (route: `/dashboard/overview`)
+  - **本体** (route: `/dashboard/ontology/object-types`)
+  - **数据连接** (route: `/dashboard/home`)
 - NO submenus
 - NO collapsible tree
 
