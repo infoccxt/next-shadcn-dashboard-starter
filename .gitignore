@@ -29,7 +29,7 @@ yarn-error.log*
 .env*.local
 
 # archive / references (must not be built)
-/_reference/
+# NOTE: `_reference/` is tracked selectively; see `_reference/.gitignore`.
 
 # vercel
 .vercel
