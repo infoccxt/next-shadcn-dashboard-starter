@@ -16,7 +16,11 @@ export function OrgSwitcher() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton size='lg' disabled>
+        <SidebarMenuButton
+          size='lg'
+          disabled
+          className='group-data-[collapsible=icon]:!flex group-data-[collapsible=icon]:!justify-center group-data-[collapsible=icon]:!px-0'
+        >
           <div className='bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg'>
             <GalleryVerticalEnd className='size-4' />
           </div>

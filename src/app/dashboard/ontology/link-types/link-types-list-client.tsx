@@ -7,7 +7,6 @@ import { LinkTypesTable } from '@/features/ontology/components/link-types-table'
 import { createLinkTypeColumns } from '@/features/ontology/components/link-types-table/columns';
 import { LinkType } from '@/features/ontology/types';
 import { PageContainer } from '@/components/shared/PageContainer';
-import { PageHeader } from '@/components/shared/PageHeader';
 import { OntologySidebar } from '@/features/ontology/components/OntologySidebar';
 import { getOntologyNavCounts } from '@/mocks/ontology';
 import { ErrorState } from '@/components/shared/ErrorState';
@@ -29,17 +28,13 @@ export default function LinkTypesListClient({
 
   return (
     <PageContainer sidebar={<OntologySidebar counts={counts} />}>
-      <PageHeader
-        title={t('ontology.linkTypes.title')}
-        description={t('ontology.linkTypes.description')}
-        right={
-          <Button
-            onClick={() => router.push('/dashboard/ontology/link-types/new')}
-          >
-            {t('New', '新建链接类型')}
-          </Button>
-        }
-      />
+      <div className='mb-2'>
+        <Button
+          onClick={() => router.push('/dashboard/ontology/link-types/new')}
+        >
+          新建链接类型
+        </Button>
+      </div>
 
       {hasError ? (
         <ErrorState message={t('ontology.linkTypes.error', '加载失败')} />

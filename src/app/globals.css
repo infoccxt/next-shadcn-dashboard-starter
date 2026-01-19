@@ -45,6 +45,20 @@
   --warning-foreground: oklch(0.145 0 0);
   --info: oklch(0.55 0.2 240);
   --info-foreground: oklch(0.985 0 0);
+  --ai-accent-start: oklch(0.67 0.17 285);
+  --ai-accent-end: oklch(0.58 0.18 320);
+  --ai-input-zone-padding: 0.625rem;
+  --ai-input-zone-gap: 0.5rem;
+  --ai-input-zone-gutter: 2rem;
+  --ai-input-zone-margin-y: 0.5rem;
+  --ai-input-zone-text-padding-y: 0.5rem;
+  --ai-input-zone-text-padding-x: 0.625rem;
+  --ai-input-zone-button-size: 2rem;
+  --context-menu-item-gap: 0.625rem;
+  --context-menu-item-padding: 0.5rem 0.875rem;
+  --context-menu-hover-bg: var(--accent);
+  --context-menu-item-color: var(--foreground);
+  --context-menu-active-color: var(--foreground);
 }
 
 .dark {
@@ -182,4 +196,162 @@
 ::view-transition-new(root) {
   /* Apply the reveal animation */
   animation: reveal 0.4s ease-in-out forwards;
+}
+
+/* VSCode-style context menu overrides */
+.react-contexify {
+  z-index: 9999 !important;
+  padding: 0 !important;
+}
+
+.react-contexify .react-contexify__item {
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+
+.react-contexify .react-contexify__item:hover,
+.react-contexify .react-contexify__item:focus,
+.react-contexify .react-contexify__item:active {
+  background: transparent !important;
+  color: inherit !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.react-contexify
+  .react-contexify__item:not(.react-contexify__item--disabled):hover,
+.react-contexify
+  .react-contexify__item:not(.react-contexify__item--disabled):focus,
+.react-contexify
+  .react-contexify__item:not(.react-contexify__item--disabled):active {
+  background: transparent !important;
+  color: inherit !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.react-contexify .react-contexify__item__content {
+  padding: 0 !important;
+  width: 100%;
+  background: transparent !important;
+}
+
+.react-contexify .react-contexify__item__content:hover,
+.react-contexify .react-contexify__item__content:focus,
+.react-contexify .react-contexify__item__content:active {
+  background: transparent !important;
+  color: inherit !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.react-contexify .react-contexify__item--disabled {
+  opacity: 1 !important;
+}
+
+.react-contexify__separator {
+  margin: 0 !important;
+}
+
+.contexify {
+  z-index: 9999 !important;
+  padding: 0 !important;
+  --contexify-item-color: var(--context-menu-item-color);
+  --contexify-activeItem-color: var(--context-menu-active-color);
+  --contexify-activeItem-bgColor: var(--context-menu-hover-bg);
+  --contexify-activeRightSlot-color: var(--context-menu-active-color);
+  --contexify-itemContent-padding: var(--context-menu-item-padding);
+}
+
+.contexify .contexify_item {
+  background-color: transparent !important;
+}
+
+.contexify .contexify_item:focus,
+.contexify .contexify_item:hover {
+  background-color: var(--context-menu-hover-bg) !important;
+  color: var(--context-menu-active-color) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.contexify
+  .contexify_item:not(.contexify_item-disabled):hover
+  > .contexify_itemContent,
+.contexify
+  .contexify_item:not(.contexify_item-disabled):focus
+  > .contexify_itemContent {
+  background-color: var(--context-menu-hover-bg) !important;
+  color: var(--context-menu-active-color) !important;
+  box-shadow: none !important;
+}
+
+.contexify .contexify_itemContent {
+  column-gap: var(--context-menu-item-gap);
+  padding: var(--context-menu-item-padding);
+  background: transparent !important;
+}
+
+.react-contexify .react-contexify__item {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.react-contexify .react-contexify__item:hover {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.react-contexify
+  .react-contexify__item:not(.react-contexify__item--disabled):hover {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.react-contexify .react-contexify__item__content {
+  padding: 0 !important;
+  width: 100%;
+  background: transparent !important;
+}
+
+.react-contexify .react-contexify__item__content:hover {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.react-contexify .react-contexify__item--disabled {
+  opacity: 1 !important;
+}
+
+.react-contexify__separator {
+  margin: 0 !important;
+}
+
+/* AI Generated Input Style - Purple gradient border for pending review */
+.ai-input-pending {
+  border: 1px solid transparent;
+  background-image: linear-gradient(white, white),
+    linear-gradient(
+      135deg,
+      var(--ai-accent-start) 0%,
+      var(--ai-accent-end) 100%
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  transition: all 0.2s;
+}
+
+.ai-input-pending:focus-within {
+  box-shadow: 0 2px 4px 0 rgb(0 0 0 / 0.1);
+}
+
+.dark .ai-input-pending {
+  background-image: linear-gradient(oklch(0.205 0 0), oklch(0.205 0 0)),
+    linear-gradient(
+      135deg,
+      var(--ai-accent-start) 0%,
+      var(--ai-accent-end) 100%
+    );
 }

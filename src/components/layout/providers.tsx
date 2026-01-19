@@ -6,6 +6,10 @@ import React from 'react';
 import { ActiveThemeProvider } from '../active-theme';
 import { I18nProvider } from '@/components/shared/i18n-provider';
 
+const isClerkEnabled = ['clerk', 'both'].includes(
+  process.env.NEXT_PUBLIC_AUTH_MODE || 'password'
+);
+
 export default function Providers({
   activeThemeValue,
   children
@@ -13,20 +17,23 @@ export default function Providers({
   activeThemeValue: string;
   children: React.ReactNode;
 }) {
-  // we need the resolvedTheme value to set the baseTheme for clerk based on the dark or light theme
   const { resolvedTheme } = useTheme();
 
   return (
     <>
       <ActiveThemeProvider initialTheme={activeThemeValue}>
         <I18nProvider>
-          <ClerkProvider
-            appearance={{
-              baseTheme: resolvedTheme === 'dark' ? dark : undefined
-            }}
-          >
-            {children}
-          </ClerkProvider>
+          {isClerkEnabled ? (
+            <ClerkProvider
+              appearance={{
+                baseTheme: resolvedTheme === 'dark' ? dark : undefined
+              }}
+            >
+              {children}
+            </ClerkProvider>
+          ) : (
+            children
+          )}
         </I18nProvider>
       </ActiveThemeProvider>
     </>

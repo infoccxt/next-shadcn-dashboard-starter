@@ -11,8 +11,17 @@ import {
   ServerIcon
 } from '@heroicons/react/24/outline';
 import { PipelineVisualization } from '@/features/ontology/components/pipeline-visualization';
+import type { ObjectTypeDataStatus } from '@/features/ontology/types';
 
-export function DatasourcesTab() {
+interface DatasourcesTabProps {
+  dataStatus?: ObjectTypeDataStatus;
+  lastSyncedAt?: string;
+}
+
+export function DatasourcesTab({
+  dataStatus,
+  lastSyncedAt
+}: DatasourcesTabProps) {
   const { t } = useI18n();
   const datasourcesDocUrl =
     'https://www.palantir.com/docs/foundry/object-permissioning/multi-datasource-objects';
@@ -115,6 +124,34 @@ export function DatasourcesTab() {
                 <p className='text-destructive text-xs font-bold tracking-wide uppercase'>
                   {t('Incremental Sync Pipeline', '增量同步管道')}
                 </p>
+                {dataStatus && (
+                  <Badge
+                    variant='outline'
+                    className={
+                      dataStatus === 'Synced'
+                        ? 'border-success/20 bg-success/10 text-success'
+                        : dataStatus === 'Syncing'
+                          ? 'border-info/20 bg-info/10 text-info'
+                          : dataStatus === 'Failed'
+                            ? 'border-destructive/20 bg-destructive/10 text-destructive'
+                            : 'border-border bg-muted text-muted-foreground'
+                    }
+                  >
+                    {dataStatus === 'Synced'
+                      ? t('Synced', '已同步')
+                      : dataStatus === 'Syncing'
+                        ? t('Syncing', '同步中')
+                        : dataStatus === 'Failed'
+                          ? t('Failed', '失败')
+                          : t('Not Synced', '未同步')}
+                  </Badge>
+                )}
+                {lastSyncedAt && (
+                  <span className='text-destructive/80 text-xs'>
+                    {t('Last synced', '最后同步')}:{' '}
+                    {new Date(lastSyncedAt).toLocaleString()}
+                  </span>
+                )}
                 <div className='group relative'>
                   <InformationCircleIcon className='text-destructive/60 hover:text-destructive h-4 w-4 cursor-help' />
                   <div className='border-border bg-popover text-popover-foreground invisible absolute top-6 left-0 z-50 w-96 rounded-lg border p-4 shadow-md group-hover:visible'>

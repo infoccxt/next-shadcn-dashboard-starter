@@ -53,17 +53,42 @@ export default function ActionTypeDetailClient({
     switch (activeTab) {
       case 'overview':
         return (
-          <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
-            <div className='bg-card border-border rounded-lg border p-4'>
-              <DetailList>
+          <div className='grid grid-cols-12 gap-6'>
+            <div className='bg-card border-border col-span-8 flex h-full flex-col rounded-lg border p-4'>
+              <div className='grid grid-cols-2 gap-x-8 gap-y-3'>
                 <DetailItem
-                  label='ID'
-                  value={<span className='font-mono'>{actionType.id}</span>}
+                  label={t('Chinese Name', '中文名称')}
+                  value={actionType.name}
+                />
+                <DetailItem
+                  label={t(
+                    'English Identifier (API Name)',
+                    '英文标识（API 名称）'
+                  )}
+                  value={
+                    <span className='font-mono'>{actionType.apiName}</span>
+                  }
+                />
+                <DetailItem
+                  label='RID'
+                  value={
+                    <span className='font-mono'>
+                      ri.ontology.main.action-type.{actionType.id}
+                    </span>
+                  }
                 />
                 <DetailItem
                   label={t('ontology.actionTypes.columns.kind', '类型')}
                   value={actionType.kind}
                 />
+                {actionType.description && (
+                  <div className='col-span-2'>
+                    <DetailItem
+                      label={t('Description', '描述')}
+                      value={actionType.description}
+                    />
+                  </div>
+                )}
                 <DetailItem
                   label={t(
                     'ontology.actionTypes.columns.objectType',
@@ -75,7 +100,12 @@ export default function ActionTypeDetailClient({
                   label={t('ontology.actionTypes.columns.created', '创建时间')}
                   value={new Date(actionType.createdAt).toLocaleDateString()}
                 />
-              </DetailList>
+              </div>
+            </div>
+            <div className='bg-destructive/10 border-destructive/20 col-span-4 flex h-full flex-col rounded-lg border p-4'>
+              <p className='text-destructive mb-3 text-xs font-semibold'>
+                {t('Phase 1 - Not Implemented', '第一期不实现')}
+              </p>
             </div>
           </div>
         );

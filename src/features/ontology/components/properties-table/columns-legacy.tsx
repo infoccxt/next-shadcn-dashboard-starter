@@ -1,11 +1,14 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  TableBadge,
+  TableAction,
+  TableDate
+} from '@/components/shared/table-styles';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { useI18n } from '@/components/shared/i18n-provider';
 import type { OntologyProperty } from '@/mocks/ontology';
 import { Column, ColumnDef } from '@tanstack/react-table';
-import { KeyIcon, BookmarkIcon } from '@heroicons/react/24/outline';
 
 function SortableHeader<TData>({
   column,
@@ -22,9 +25,20 @@ function SortableHeader<TData>({
   );
 }
 
-export const createPropertyColumnsLegacy = (
-  onRowClick?: (id: string) => void
-): ColumnDef<OntologyProperty>[] => [
+function ActionsHeader() {
+  const { t } = useI18n();
+  return (
+    <span className='text-muted-foreground text-xs font-medium'>
+      {t('templates.list.columns.actions', '操作')}
+    </span>
+  );
+}
+
+export const createPropertyColumnsLegacy = (actions?: {
+  onView?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+}): ColumnDef<OntologyProperty>[] => [
   {
     id: 'name',
     accessorKey: 'name',
@@ -32,31 +46,19 @@ export const createPropertyColumnsLegacy = (
       <SortableHeader
         column={column}
         labelKey='ontology.properties.columns.name'
-        defaultTitle='属性名称'
+        defaultTitle='Name'
       />
     ),
-    cell: ({ row, cell }) => {
-      return (
-        <button
-          onClick={() => onRowClick?.(row.original.id)}
-          className='hover:text-primary flex items-center gap-2 text-left'
-        >
-          <div className='border-input bg-muted text-muted-foreground flex h-5 w-5 items-center justify-center rounded border text-xs font-medium'>
-            {row.original.objectType[0] ?? '?'}
-          </div>
-          <span className='text-sm font-medium'>{cell.getValue<string>()}</span>
-        </button>
-      );
-    }
+    cell: ({ row }) => <span className='text-sm'>{row.original.name}</span>
   },
   {
-    id: 'objectType',
+    id: 'objectTypeName',
     accessorKey: 'objectType',
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='ontology.objectTypes.columns.name'
-        defaultTitle='对象类型'
+        labelKey='ontology.properties.columns.objectType'
+        defaultTitle='Object Type'
       />
     ),
     cell: ({ cell }) => (
@@ -64,50 +66,82 @@ export const createPropertyColumnsLegacy = (
     )
   },
   {
-    id: 'type',
-    accessorKey: 'type',
+    id: 'dataType',
+    accessorKey: 'dataType',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Type' defaultTitle='类型' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.dataType'
+        defaultTitle='Data Type'
+      />
     ),
     cell: ({ cell }) => (
-      <Badge variant='outline'>{cell.getValue<string>()}</Badge>
+      <TableBadge variant='default'>{cell.getValue<string>()}</TableBadge>
     )
   },
   {
-    id: 'badges',
+    id: 'required',
+    accessorKey: 'required',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Badges' defaultTitle='标记' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.required'
+        defaultTitle='Required'
+      />
     ),
-    cell: ({ row }) => (
-      <div className='flex flex-wrap gap-1'>
-        {row.original.isPrimaryKey && (
-          <span className='bg-chart-3/20 text-chart-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium'>
-            <KeyIcon className='h-3 w-3' />
-            Primary key
-          </span>
-        )}
-        {row.original.isTitle && (
-          <span className='bg-chart-4/20 text-chart-4 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium'>
-            <BookmarkIcon className='h-3 w-3' />
-            Title
-          </span>
-        )}
-      </div>
+    cell: ({ cell }) => (
+      <span className='text-sm'>{cell.getValue<boolean>() ? '是' : '否'}</span>
     )
   },
   {
     id: 'status',
     accessorKey: 'status',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Status' defaultTitle='状态' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.status'
+        defaultTitle='Status'
+      />
     ),
     cell: ({ cell }) => {
       const status = cell.getValue<string>();
       return (
-        <Badge variant={status === 'Active' ? 'secondary' : 'outline'}>
-          {status}
-        </Badge>
+        <TableBadge variant={status === 'Active' ? 'active' : 'inactive'}>
+          {status === 'Active' ? '活跃' : '实验性'}
+        </TableBadge>
       );
     }
+  },
+  {
+    id: 'createdAt',
+    accessorKey: 'createdAt',
+    header: ({ column }) => (
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.createdAt'
+        defaultTitle='Created At'
+      />
+    ),
+    cell: ({ cell }) => <TableDate date={cell.getValue<string>()} />
+  },
+  {
+    id: 'actions',
+    header: () => <ActionsHeader />,
+    cell: ({ row }) => (
+      <div className='flex items-center justify-end gap-2'>
+        <TableAction onClick={() => actions?.onView?.(row.original.id)}>
+          查看
+        </TableAction>
+        <TableAction onClick={() => actions?.onEdit?.(row.original.id)}>
+          编辑
+        </TableAction>
+        <TableAction onClick={() => actions?.onDelete?.(row.original.id)}>
+          删除
+        </TableAction>
+      </div>
+    ),
+    size: 150,
+    minSize: 150,
+    maxSize: 150
   }
 ];

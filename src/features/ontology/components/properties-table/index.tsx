@@ -1,11 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { DataTablePagination } from '@/components/ui/table/data-table-pagination';
 import { DataTableViewOptions } from '@/components/ui/table/data-table-view-options';
 import { Input } from '@/components/ui/input';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import {
+  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -47,14 +55,35 @@ export function PropertiesTable<TData, TValue>({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 10
+    pageSize: 20
   });
 
+  const objectTypes = useMemo(() => {
+    const types = new Set<string>();
+    data.forEach((item: any) => {
+      if (item.objectType) {
+        types.add(item.objectType);
+      }
+    });
+    return Array.from(types).sort();
+  }, [data]);
+
+  const [objectTypeFilter, setObjectTypeFilter] = useState<string>(() => {
+    return objectTypes.length > 0 ? objectTypes[0] : '';
+  });
+
+  const filteredData = useMemo(() => {
+    if (!objectTypeFilter) {
+      return data;
+    }
+    return data.filter((item: any) => item.objectType === objectTypeFilter);
+  }, [data, objectTypeFilter]);
+
   const isManualPagination = typeof totalItems === 'number';
-  const effectiveTotal = totalItems ?? data.length;
+  const effectiveTotal = totalItems ?? filteredData.length;
 
   const table = useReactTable({
-    data,
+    data: filteredData,
     columns,
     state: {
       sorting,
@@ -82,11 +111,32 @@ export function PropertiesTable<TData, TValue>({
       : undefined
   });
 
+  const handleFilterChange = useCallback((value: string) => {
+    setObjectTypeFilter(value);
+  }, []);
+
   return (
     <div className='flex flex-1 flex-col gap-2'>
       <div className='flex w-full flex-wrap items-center gap-2'>
+        <Select value={objectTypeFilter} onValueChange={handleFilterChange}>
+          <SelectTrigger className='h-9 w-48'>
+            <SelectValue
+              placeholder={t(
+                'ontology.properties.filterByObjectType',
+                '筛选对象类型'
+              )}
+            />
+          </SelectTrigger>
+          <SelectContent className='max-h-80'>
+            {objectTypes.map((type) => (
+              <SelectItem key={type} value={type}>
+                {type}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Input
-          placeholder={t('ontology.properties.columns.name')}
+          placeholder={t('ontology.properties.searchPlaceholder')}
           className='h-9 min-w-56 flex-1'
           value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
           onChange={(event) =>
@@ -98,8 +148,8 @@ export function PropertiesTable<TData, TValue>({
         </div>
       </div>
 
-      <div className='w-full flex-1 overflow-x-auto rounded-lg border'>
-        <table data-slot='table' className='w-full caption-bottom text-sm'>
+      <div className='bg-card overflow-hidden rounded-lg border shadow-sm'>
+        <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -151,11 +201,11 @@ export function PropertiesTable<TData, TValue>({
               </TableRow>
             )}
           </TableBody>
-        </table>
+        </Table>
       </div>
 
-      <div className='bg-background sticky bottom-0'>
-        <DataTablePagination table={table} className='overflow-visible' />
+      <div className='px-2'>
+        <DataTablePagination table={table} />
       </div>
     </div>
   );

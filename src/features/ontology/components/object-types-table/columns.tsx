@@ -1,23 +1,37 @@
 'use client';
 
+import {
+  TableAction,
+  TableDate,
+  TableDescription,
+  TableIcon,
+  TablePrimaryText,
+  TableTechId
+} from '@/components/shared/table-styles';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { ObjectType } from '@/features/ontology/types';
 import { Column, ColumnDef } from '@tanstack/react-table';
+import {
+  Server,
+  Network,
+  Building2,
+  Cable,
+  Router,
+  Monitor,
+  Database,
+  LucideIcon
+} from 'lucide-react';
 
 function SortableHeader<TData>({
   column,
-  labelKey,
-  defaultTitle
+  labelKey
 }: {
   column: Column<TData, unknown>;
   labelKey: string;
-  defaultTitle: string;
 }) {
   const { t } = useI18n();
-  return (
-    <DataTableColumnHeader column={column} title={t(labelKey, defaultTitle)} />
-  );
+  return <DataTableColumnHeader column={column} title={t(labelKey)} />;
 }
 
 function ActionsHeader() {
@@ -28,6 +42,21 @@ function ActionsHeader() {
     </span>
   );
 }
+
+const getIconByType = (icon?: string, color?: string) => {
+  const iconMap: Record<string, LucideIcon> = {
+    'network-switch': Network,
+    server: Server,
+    datacenter: Building2,
+    cable: Cable,
+    interface: Router,
+    system: Monitor
+  };
+
+  const IconComponent = iconMap[icon || 'system'] || Database;
+
+  return <TableIcon icon={IconComponent} color={color} />;
+};
 
 export const createObjectTypeColumns = (actions?: {
   onView?: (id: string) => void;
@@ -41,21 +70,20 @@ export const createObjectTypeColumns = (actions?: {
       <SortableHeader
         column={column}
         labelKey='ontology.objectTypes.columns.name'
-        defaultTitle='中文名称'
       />
     ),
     cell: ({ row, cell }) => {
       const name = cell.getValue<string>();
+      const icon = row.original.icon;
+      const color = row.original.color;
+
       return (
-        <button
-          onClick={() => actions?.onView?.(row.original.id)}
-          className='hover:text-primary flex items-center gap-2 text-left'
-        >
-          <div className='border-input bg-muted text-muted-foreground flex h-6 w-6 items-center justify-center rounded border text-xs font-medium'>
-            {name?.[0] ?? '?'}
-          </div>
-          <span className='text-sm font-medium'>{name}</span>
-        </button>
+        <div className='flex items-center gap-2'>
+          {getIconByType(icon, color)}
+          <TablePrimaryText onClick={() => actions?.onView?.(row.original.id)}>
+            {name}
+          </TablePrimaryText>
+        </div>
       );
     }
   },
@@ -66,12 +94,9 @@ export const createObjectTypeColumns = (actions?: {
       <SortableHeader
         column={column}
         labelKey='ontology.objectTypes.columns.identifier'
-        defaultTitle='英文名称'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='font-mono text-sm'>{cell.getValue<string>()}</span>
-    )
+    cell: ({ cell }) => <TableTechId>{cell.getValue<string>()}</TableTechId>
   },
   {
     id: 'description',
@@ -79,16 +104,11 @@ export const createObjectTypeColumns = (actions?: {
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='templates.list.columns.description'
-        defaultTitle='描述'
+        labelKey='ontology.objectTypes.columns.description'
       />
     ),
     cell: ({ cell }) => (
-      <span className='text-muted-foreground block max-w-xs truncate text-sm'>
-        {cell.getValue<string>() && cell.getValue<string>() !== '—'
-          ? cell.getValue<string>()
-          : '—'}
-      </span>
+      <TableDescription>{cell.getValue<string>()}</TableDescription>
     )
   },
   {
@@ -98,42 +118,28 @@ export const createObjectTypeColumns = (actions?: {
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.createdAt'
-        defaultTitle='创建时间'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='text-sm'>
-        {new Date(cell.getValue<string>()).toLocaleString()}
-      </span>
-    )
+    cell: ({ cell }) => <TableDate date={cell.getValue<string>()} />
   },
   {
     id: 'actions',
     header: () => <ActionsHeader />,
     cell: ({ row }) => (
-      <div className='flex items-center justify-end gap-3'>
-        <button
-          type='button'
-          onClick={() => actions?.onView?.(row.original.id)}
-          className='text-primary text-sm hover:underline'
-        >
+      <div className='flex items-center justify-end gap-2'>
+        <TableAction onClick={() => actions?.onView?.(row.original.id)}>
           查看
-        </button>
-        <button
-          type='button'
-          onClick={() => actions?.onEdit?.(row.original.id)}
-          className='text-primary text-sm hover:underline'
-        >
+        </TableAction>
+        <TableAction onClick={() => actions?.onEdit?.(row.original.id)}>
           编辑
-        </button>
-        <button
-          type='button'
-          onClick={() => actions?.onDelete?.(row.original.id)}
-          className='text-primary text-sm hover:underline'
-        >
+        </TableAction>
+        <TableAction onClick={() => actions?.onDelete?.(row.original.id)}>
           删除
-        </button>
+        </TableAction>
       </div>
-    )
+    ),
+    size: 150,
+    minSize: 150,
+    maxSize: 150
   }
 ];

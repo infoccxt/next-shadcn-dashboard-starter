@@ -1,6 +1,11 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  TableBadge,
+  TableDate,
+  TablePrimaryText,
+  TableTechId
+} from '@/components/shared/table-styles';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { Function } from '@/features/ontology/types';
@@ -21,14 +26,6 @@ function SortableHeader<TData>({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge variant={status === 'Active' ? 'secondary' : 'outline'}>
-      {status}
-    </Badge>
-  );
-}
-
 export const createFunctionColumns = (
   onRowClick?: (id: string) => void
 ): ColumnDef<Function>[] => [
@@ -39,17 +36,14 @@ export const createFunctionColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.functions.columns.name'
-        defaultTitle='名称'
+        defaultTitle='Name'
       />
     ),
     cell: ({ row, cell }) => {
       return (
-        <button
-          onClick={() => onRowClick?.(row.original.id)}
-          className='hover:text-primary flex items-center gap-2 text-left'
-        >
-          <span className='text-sm font-medium'>{cell.getValue<string>()}</span>
-        </button>
+        <TablePrimaryText onClick={() => onRowClick?.(row.original.id)}>
+          {cell.getValue<string>()}
+        </TablePrimaryText>
       );
     }
   },
@@ -60,12 +54,10 @@ export const createFunctionColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.functions.columns.apiName'
-        defaultTitle='API 名称'
+        defaultTitle='API Name'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='font-mono text-sm'>{cell.getValue<string>()}</span>
-    )
+    cell: ({ cell }) => <TableTechId>{cell.getValue<string>()}</TableTechId>
   },
   {
     id: 'version',
@@ -74,11 +66,11 @@ export const createFunctionColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.functions.columns.version'
-        defaultTitle='版本'
+        defaultTitle='Version'
       />
     ),
     cell: ({ cell }) => (
-      <Badge variant='outline'>{cell.getValue<string>()}</Badge>
+      <TableBadge variant='default'>{cell.getValue<string>()}</TableBadge>
     )
   },
   {
@@ -88,12 +80,10 @@ export const createFunctionColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.functions.columns.outputType'
-        defaultTitle='输出类型'
+        defaultTitle='Output Type'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='font-mono text-sm'>{cell.getValue<string>()}</span>
-    )
+    cell: ({ cell }) => <TableTechId>{cell.getValue<string>()}</TableTechId>
   },
   {
     id: 'status',
@@ -102,10 +92,17 @@ export const createFunctionColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.functions.columns.status'
-        defaultTitle='状态'
+        defaultTitle='Status'
       />
     ),
-    cell: ({ cell }) => <StatusBadge status={cell.getValue<string>()} />
+    cell: ({ cell }) => {
+      const status = cell.getValue<string>();
+      return (
+        <TableBadge variant={status === 'Active' ? 'active' : 'inactive'}>
+          {status}
+        </TableBadge>
+      );
+    }
   },
   {
     id: 'updatedAt',
@@ -114,13 +111,9 @@ export const createFunctionColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.functions.columns.updatedAt'
-        defaultTitle='更新时间'
+        defaultTitle='Updated At'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='text-sm'>
-        {new Date(cell.getValue<string>()).toLocaleDateString()}
-      </span>
-    )
+    cell: ({ cell }) => <TableDate date={cell.getValue<string>()} />
   }
 ];

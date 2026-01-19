@@ -20,6 +20,10 @@ import { useMemo } from 'react';
 import { useOrganization, useUser } from '@clerk/nextjs';
 import type { NavItem } from '@/types';
 
+const isClerkEnabled =
+  typeof window !== 'undefined' &&
+  ['clerk', 'both'].includes(process.env.NEXT_PUBLIC_AUTH_MODE || 'password');
+
 /**
  * Hook to filter navigation items based on RBAC (fully client-side)
  *
@@ -27,8 +31,17 @@ import type { NavItem } from '@/types';
  * @returns Filtered items
  */
 export function useFilteredNavItems(items: NavItem[]) {
-  const { organization, membership } = useOrganization();
-  const { user } = useUser();
+  let organization = null;
+  let membership = null;
+  let user = null;
+
+  if (isClerkEnabled) {
+    const orgData = useOrganization();
+    const userData = useUser();
+    organization = orgData.organization;
+    membership = orgData.membership;
+    user = userData.user;
+  }
 
   // Memoize context and permissions
   const accessContext = useMemo(() => {

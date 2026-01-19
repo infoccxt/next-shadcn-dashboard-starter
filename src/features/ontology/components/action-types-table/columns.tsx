@@ -1,6 +1,11 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  TableBadge,
+  TableDate,
+  TableDescription,
+  TablePrimaryText
+} from '@/components/shared/table-styles';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { ActionType } from '@/features/ontology/types';
@@ -21,14 +26,6 @@ function SortableHeader<TData>({
   );
 }
 
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge variant={status === 'Active' ? 'secondary' : 'outline'}>
-      {status}
-    </Badge>
-  );
-}
-
 export const createActionTypeColumns = (
   onRowClick?: (id: string) => void
 ): ColumnDef<ActionType>[] => [
@@ -39,17 +36,14 @@ export const createActionTypeColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.name'
-        defaultTitle='名称'
+        defaultTitle='Name'
       />
     ),
     cell: ({ row, cell }) => {
       return (
-        <button
-          onClick={() => onRowClick?.(row.original.id)}
-          className='hover:text-primary flex items-center gap-2 text-left'
-        >
-          <span className='text-sm font-medium'>{cell.getValue<string>()}</span>
-        </button>
+        <TablePrimaryText onClick={() => onRowClick?.(row.original.id)}>
+          {cell.getValue<string>()}
+        </TablePrimaryText>
       );
     }
   },
@@ -60,11 +54,11 @@ export const createActionTypeColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.kind'
-        defaultTitle='类型'
+        defaultTitle='Kind'
       />
     ),
     cell: ({ cell }) => (
-      <Badge variant='outline'>{cell.getValue<string>()}</Badge>
+      <TableBadge variant='default'>{cell.getValue<string>()}</TableBadge>
     )
   },
   {
@@ -74,7 +68,7 @@ export const createActionTypeColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.objectType'
-        defaultTitle='对象类型'
+        defaultTitle='Object Type'
       />
     ),
     cell: ({ cell }) => (
@@ -88,10 +82,17 @@ export const createActionTypeColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.status'
-        defaultTitle='状态'
+        defaultTitle='Status'
       />
     ),
-    cell: ({ cell }) => <StatusBadge status={cell.getValue<string>()} />
+    cell: ({ cell }) => {
+      const status = cell.getValue<string>();
+      return (
+        <TableBadge variant={status === 'Active' ? 'active' : 'inactive'}>
+          {status}
+        </TableBadge>
+      );
+    }
   },
   {
     id: 'description',
@@ -100,13 +101,11 @@ export const createActionTypeColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.description'
-        defaultTitle='描述'
+        defaultTitle='Description'
       />
     ),
     cell: ({ cell }) => (
-      <span className='text-muted-foreground block max-w-xs truncate text-sm'>
-        {cell.getValue<string>() || '—'}
-      </span>
+      <TableDescription>{cell.getValue<string>()}</TableDescription>
     )
   },
   {
@@ -116,13 +115,9 @@ export const createActionTypeColumns = (
       <SortableHeader
         column={column}
         labelKey='ontology.actionTypes.columns.created'
-        defaultTitle='创建时间'
+        defaultTitle='Created'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='text-sm'>
-        {new Date(cell.getValue<string>()).toLocaleDateString()}
-      </span>
-    )
+    cell: ({ cell }) => <TableDate date={cell.getValue<string>()} />
   }
 ];

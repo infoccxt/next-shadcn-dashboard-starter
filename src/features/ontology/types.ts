@@ -13,9 +13,16 @@ export type ActiveView =
 
 export type ObjectTypeStatus = 'Active' | 'Experimental' | 'Deprecated';
 export type ObjectTypeVisibility = 'Normal' | 'Hidden';
+export type ObjectTypeDataStatus =
+  | 'Synced'
+  | 'Syncing'
+  | 'NotSynced'
+  | 'Failed';
 
 export interface ObjectType {
   id: string;
+  rid: string;
+  uuid: string;
   name: string;
   apiName: string;
   status: ObjectTypeStatus;
@@ -32,10 +39,16 @@ export interface ObjectType {
   groupId?: string;
   groupName?: string;
   issuesCount?: number;
+  dataSourceId?: string;
+  sourceTableName?: string;
+  dataStatus?: ObjectTypeDataStatus;
+  lastSyncedAt?: string;
 }
 
 export interface Attribute {
   id: string;
+  rid: string;
+  uuid: string;
   name: string;
   apiName: string;
   dataType:
@@ -56,13 +69,19 @@ export interface Attribute {
 
 export interface LinkType {
   id: string;
+  rid: string;
+  uuid: string;
   name: string;
   apiName: string;
   sourceObjectType: string;
   sourceObjectTypeId: string;
+  sourceObjectTypeIcon?: string;
+  sourceObjectTypeColor?: string;
   targetObjectType: string;
   targetObjectTypeId: string;
-  cardinality: 'OneToOne' | 'OneToMany' | 'ManyToMany';
+  targetObjectTypeIcon?: string;
+  targetObjectTypeColor?: string;
+  cardinality: 'OneToOne' | 'OneToMany' | 'ManyToMany' | 'ManyToOne';
   description?: string;
   status: ObjectTypeStatus;
   createdAt: string;
@@ -100,6 +119,8 @@ export interface ActionSideEffect {
 
 export interface ActionType {
   id: string;
+  rid: string;
+  uuid: string;
   name: string;
   apiName: string;
   kind: ActionTypeKind;
@@ -112,6 +133,7 @@ export interface ActionType {
   parameters?: ActionParameter[];
   rules?: ActionRule[];
   sideEffects?: ActionSideEffect[];
+  functionId?: string;
 }
 
 export interface FunctionInput {
@@ -122,6 +144,8 @@ export interface FunctionInput {
 
 export interface Function {
   id: string;
+  rid: string;
+  uuid: string;
   name: string;
   apiName: string;
   description?: string;

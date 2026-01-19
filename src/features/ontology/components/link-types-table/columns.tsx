@@ -1,82 +1,81 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  TableBadge,
+  TableDate,
+  TablePrimaryText
+} from '@/components/shared/table-styles';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { LinkType } from '@/features/ontology/types';
 import { Column, ColumnDef } from '@tanstack/react-table';
 import { RelationshipVisualIcon } from '@/features/ontology/components/shared/RelationshipVisualIcon';
+import { ObjectTypeBadge } from '@/features/ontology/components/shared/ObjectTypeBadge';
 
 function SortableHeader<TData>({
   column,
-  labelKey,
-  defaultTitle
+  labelKey
 }: {
   column: Column<TData, unknown>;
   labelKey: string;
-  defaultTitle: string;
 }) {
   const { t } = useI18n();
-  return (
-    <DataTableColumnHeader column={column} title={t(labelKey, defaultTitle)} />
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge variant={status === 'Active' ? 'secondary' : 'outline'}>
-      {status}
-    </Badge>
-  );
+  return <DataTableColumnHeader column={column} title={t(labelKey)} />;
 }
 
 export const createLinkTypeColumns = (
   onRowClick?: (id: string) => void
 ): ColumnDef<LinkType>[] => [
   {
-    id: 'name',
-    accessorKey: 'name',
+    id: 'relationship',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Name' defaultTitle='名称' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.linkTypes.columns.name'
+      />
     ),
-    cell: ({ row, cell }) => {
+    cell: ({ row }) => {
+      const { sourceObjectType, sourceObjectTypeIcon, sourceObjectTypeColor } =
+        row.original;
+      const { targetObjectType, targetObjectTypeIcon, targetObjectTypeColor } =
+        row.original;
+      const { cardinality } = row.original;
+
       return (
-        <button
-          onClick={() => onRowClick?.(row.original.id)}
-          className='hover:text-primary flex items-center gap-2 text-left'
-        >
-          <span className='text-sm font-medium'>{cell.getValue<string>()}</span>
-        </button>
+        <div className='flex items-center gap-2'>
+          <ObjectTypeBadge
+            name={sourceObjectType}
+            icon={sourceObjectTypeIcon}
+            color={sourceObjectTypeColor}
+            size='sm'
+          />
+          <RelationshipVisualIcon type={cardinality} />
+          <ObjectTypeBadge
+            name={targetObjectType}
+            icon={targetObjectTypeIcon}
+            color={targetObjectTypeColor}
+            size='sm'
+          />
+        </div>
       );
     }
   },
   {
-    id: 'sourceObjectType',
-    accessorKey: 'sourceObjectType',
+    id: 'name',
+    accessorKey: 'name',
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='Source Object Type'
-        defaultTitle='源对象类型'
+        labelKey='ontology.linkTypes.columns.linkName'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='text-sm'>{cell.getValue<string>()}</span>
-    )
-  },
-  {
-    id: 'targetObjectType',
-    accessorKey: 'targetObjectType',
-    header: ({ column }) => (
-      <SortableHeader
-        column={column}
-        labelKey='Target Object Type'
-        defaultTitle='目标对象类型'
-      />
-    ),
-    cell: ({ cell }) => (
-      <span className='text-sm'>{cell.getValue<string>()}</span>
-    )
+    cell: ({ row, cell }) => {
+      return (
+        <TablePrimaryText onClick={() => onRowClick?.(row.original.id)}>
+          {cell.getValue<string>()}
+        </TablePrimaryText>
+      );
+    }
   },
   {
     id: 'cardinality',
@@ -84,27 +83,31 @@ export const createLinkTypeColumns = (
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='Cardinality'
-        defaultTitle='基数'
+        labelKey='ontology.linkTypes.columns.cardinality'
       />
     ),
     cell: ({ cell }) => {
       const type = cell.getValue<string>();
-      return (
-        <div className='flex items-center gap-2'>
-          <RelationshipVisualIcon type={type} />
-          <span className='text-muted-foreground text-xs'>{type}</span>
-        </div>
-      );
+      return <span className='text-muted-foreground text-xs'>{type}</span>;
     }
   },
   {
     id: 'status',
     accessorKey: 'status',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Status' defaultTitle='状态' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.linkTypes.columns.status'
+      />
     ),
-    cell: ({ cell }) => <StatusBadge status={cell.getValue<string>()} />
+    cell: ({ cell }) => {
+      const status = cell.getValue<string>();
+      return (
+        <TableBadge variant={status === 'Active' ? 'active' : 'inactive'}>
+          {status}
+        </TableBadge>
+      );
+    }
   },
   {
     id: 'createdAt',
@@ -112,14 +115,9 @@ export const createLinkTypeColumns = (
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='Created At'
-        defaultTitle='创建时间'
+        labelKey='ontology.linkTypes.columns.createdAt'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='text-sm'>
-        {new Date(cell.getValue<string>()).toLocaleDateString()}
-      </span>
-    )
+    cell: ({ cell }) => <TableDate date={cell.getValue<string>()} />
   }
 ];

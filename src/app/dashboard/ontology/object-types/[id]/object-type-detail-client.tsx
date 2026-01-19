@@ -15,7 +15,7 @@ import {
 } from '@heroicons/react/24/outline';
 import {
   getOntologyObjectTypes,
-  mockAttributes,
+  getPropertiesByObjectTypeId,
   mockActionTypes,
   mockLinkTypes
 } from '@/mocks/ontology';
@@ -40,9 +40,10 @@ export default function ObjectTypeDetailClient({
     const found = items?.find((ot) => ot.id === objectTypeId);
 
     if (found) {
+      const { items: properties } = getPropertiesByObjectTypeId(objectTypeId);
       return {
         ...found,
-        properties: mockAttributes
+        properties: properties || []
       };
     }
     return null;
@@ -72,7 +73,12 @@ export default function ObjectTypeDetailClient({
       case 'properties':
         return <PropertiesTab properties={objectType.properties || []} />;
       case 'datasources':
-        return <DatasourcesTab />;
+        return (
+          <DatasourcesTab
+            dataStatus={objectType.dataStatus}
+            lastSyncedAt={objectType.lastSyncedAt}
+          />
+        );
       case 'usage':
         return <UsageTab />;
       case 'object-views':
@@ -91,9 +97,7 @@ export default function ObjectTypeDetailClient({
     <div className='bg-background min-h-screen pb-8'>
       <OntologyDetailHeader
         title={objectType.name}
-        subtitle={objectType.apiName}
         status={objectType.status}
-        description={objectType.description}
         icon={<CubeIcon className='h-6 w-6' />}
         tabs={[
           {

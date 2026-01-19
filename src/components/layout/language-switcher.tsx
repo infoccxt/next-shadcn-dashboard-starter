@@ -9,9 +9,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/components/shared/i18n-provider';
 import type { AppLang } from '@/lib/i18n';
+import { IconLanguage } from '@tabler/icons-react';
+import { useSidebar } from '@/components/ui/sidebar';
 
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
+  const { state } = useSidebar();
+  const isCollapsed = state === 'collapsed';
 
   const label =
     lang === 'en-US' ? t('header.language.en') : t('header.language.zh');
@@ -23,8 +27,12 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant='outline' size='sm'>
-          {label}
+        <Button
+          variant='secondary'
+          size={isCollapsed ? 'icon' : 'sm'}
+          className={isCollapsed ? 'size-8' : ''}
+        >
+          {isCollapsed ? <IconLanguage className='size-4' /> : label}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align='end'>

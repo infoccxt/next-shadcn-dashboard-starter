@@ -8,7 +8,6 @@ import { createFunctionColumns } from '@/features/ontology/components/functions-
 import { getOntologyFunctions, getOntologyNavCounts } from '@/mocks/ontology';
 import { useQueryState } from 'nuqs';
 import { PageContainer } from '@/components/shared/PageContainer';
-import { PageHeader } from '@/components/shared/PageHeader';
 import { OntologySidebar } from '@/features/ontology/components/OntologySidebar';
 import { ErrorState } from '@/components/shared/ErrorState';
 
@@ -27,17 +26,13 @@ export default function FunctionsListClient() {
 
   return (
     <PageContainer sidebar={<OntologySidebar counts={counts} />}>
-      <PageHeader
-        title={t('ontology.functions.title')}
-        description={t('ontology.functions.description')}
-        right={
-          <Button
-            onClick={() => router.push('/dashboard/ontology/functions/new')}
-          >
-            {t('New', '新建函数')}
-          </Button>
-        }
-      />
+      <div className='mb-2 flex items-center justify-start gap-2'>
+        <Button
+          onClick={() => router.push('/dashboard/ontology/functions/new')}
+        >
+          新建函数
+        </Button>
+      </div>
 
       {'error' in result ? (
         <ErrorState message={t('ontology.functions.error', '加载失败')} />

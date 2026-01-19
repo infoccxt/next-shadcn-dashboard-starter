@@ -13,10 +13,21 @@ import { UserAvatarProfile } from '@/components/user-avatar-profile';
 import { SignOutButton, useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { useI18n } from '@/components/shared/i18n-provider';
+
+const isClerkEnabled =
+  typeof window !== 'undefined' &&
+  ['clerk', 'both'].includes(process.env.NEXT_PUBLIC_AUTH_MODE || 'password');
+
 export function UserNav() {
-  const { user } = useUser();
   const router = useRouter();
   const { t } = useI18n();
+
+  let user: any = null;
+  if (isClerkEnabled) {
+    const userData = useUser();
+    user = userData.user ?? null;
+  }
+
   if (user) {
     return (
       <DropdownMenu>

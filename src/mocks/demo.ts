@@ -1,9 +1,6 @@
 import { Product } from '@/constants/data';
 import type { ScenarioKind } from '@/mocks/scenario';
-import type {
-  OverviewFeatureCard,
-  OverviewOntologyPreview
-} from '@/types/overview';
+import type { OverviewFeatureCard } from '@/types/overview';
 
 type Activity = {
   id: string;
@@ -166,13 +163,6 @@ const OVERVIEW_FEATURE_IDS = {
   ACTION_TYPES: 'ovf-005'
 } as const;
 
-const OVERVIEW_METRIC_IDS = {
-  OBJECT_TYPES: 'ovm-001',
-  LINK_TYPES: 'ovm-002',
-  ACTION_TYPES: 'ovm-003',
-  PROPERTIES: 'ovm-004'
-} as const;
-
 const overviewFeatureCards: OverviewFeatureCard[] = [
   {
     id: OVERVIEW_FEATURE_IDS.CONNECT,
@@ -201,33 +191,72 @@ const overviewFeatureCards: OverviewFeatureCard[] = [
   }
 ];
 
-const overviewOntologyPreview: OverviewOntologyPreview = {
-  id: 'ovp-001',
-  titleKey: 'templates.overview.ontologyPreview.title',
-  descriptionKey: 'templates.overview.ontologyPreview.description',
-  metrics: [
-    {
-      id: OVERVIEW_METRIC_IDS.OBJECT_TYPES,
-      labelKey: 'templates.overview.ontologyPreview.metrics.objectTypes',
-      value: 28
-    },
-    {
-      id: OVERVIEW_METRIC_IDS.LINK_TYPES,
-      labelKey: 'templates.overview.ontologyPreview.metrics.linkTypes',
-      value: 64
-    },
-    {
-      id: OVERVIEW_METRIC_IDS.ACTION_TYPES,
-      labelKey: 'templates.overview.ontologyPreview.metrics.actionTypes',
-      value: 12
-    },
-    {
-      id: OVERVIEW_METRIC_IDS.PROPERTIES,
-      labelKey: 'templates.overview.ontologyPreview.metrics.properties',
-      value: 136
-    }
-  ]
-};
+const overviewOntologies = [
+  {
+    id: 'ont-001',
+    name: '员工管理本体',
+    description: '员工、部门、岗位等核心对象类型',
+    objectTypes: 12,
+    linkTypes: 24,
+    actionTypes: 8
+  },
+  {
+    id: 'ont-002',
+    name: '客户关系本体',
+    description: '客户、联系人、商机等业务对象',
+    objectTypes: 15,
+    linkTypes: 28,
+    actionTypes: 10
+  },
+  {
+    id: 'ont-003',
+    name: '供应链本体',
+    description: '供应商、采购、库存等供应链对象',
+    objectTypes: 18,
+    linkTypes: 32,
+    actionTypes: 12
+  },
+  {
+    id: 'ont-004',
+    name: '财务管理本体',
+    description: '账户、交易、发票等财务对象',
+    objectTypes: 10,
+    linkTypes: 20,
+    actionTypes: 6
+  },
+  {
+    id: 'ont-005',
+    name: '项目管理本体',
+    description: '项目、任务、里程碑等项目对象',
+    objectTypes: 14,
+    linkTypes: 26,
+    actionTypes: 9
+  },
+  {
+    id: 'ont-006',
+    name: '产品管理本体',
+    description: '产品、功能、版本等产品对象',
+    objectTypes: 11,
+    linkTypes: 22,
+    actionTypes: 7
+  },
+  {
+    id: 'ont-007',
+    name: '销售管理本体',
+    description: '订单、报价、合同等销售对象',
+    objectTypes: 13,
+    linkTypes: 25,
+    actionTypes: 8
+  },
+  {
+    id: 'ont-008',
+    name: '资产管理本体',
+    description: '设备、软件、许可证等资产对象',
+    objectTypes: 9,
+    linkTypes: 18,
+    actionTypes: 5
+  }
+];
 
 export function getOverviewFeatureCards(kind: ScenarioKind = 'normal'):
   | {
@@ -244,14 +273,24 @@ export function getOverviewFeatureCards(kind: ScenarioKind = 'normal'):
   return { items: overviewFeatureCards, total: overviewFeatureCards.length };
 }
 
-export function getOverviewOntologyPreview(
-  kind: ScenarioKind = 'normal'
-): { item: OverviewOntologyPreview | null } | { error: string } {
+export function getOverviewOntologies(kind: ScenarioKind = 'normal'):
+  | {
+      items: Array<{
+        id: string;
+        name: string;
+        description: string;
+        objectTypes: number;
+        linkTypes: number;
+        actionTypes: number;
+      }>;
+      total: number;
+    }
+  | { error: string } {
   if (kind === 'error') {
-    return { error: 'Failed to load overview ontology preview.' };
+    return { error: 'Failed to load ontologies.' };
   }
   if (kind === 'empty') {
-    return { item: null };
+    return { items: [], total: 0 };
   }
-  return { item: overviewOntologyPreview };
+  return { items: overviewOntologies, total: overviewOntologies.length };
 }

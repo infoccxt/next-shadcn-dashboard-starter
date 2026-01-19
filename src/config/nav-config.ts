@@ -47,21 +47,21 @@ export const navGroups: NavGroup[] = [
         title: 'Home',
         label: 'sidebar.home',
         url: '/dashboard/overview',
-        icon: 'dashboard',
-        isActive: false
-      },
-      {
-        title: 'Ontology',
-        label: 'sidebar.ontology',
-        url: '/dashboard/ontology/object-types',
-        icon: 'dashboard',
+        icon: 'home',
         isActive: false
       },
       {
         title: 'Data Connection',
         label: 'sidebar.dataConnection',
         url: '/dashboard/home',
-        icon: 'dashboard',
+        icon: 'dataConnection',
+        isActive: false
+      },
+      {
+        title: 'Ontology',
+        label: 'sidebar.ontology',
+        url: '/dashboard/ontology/object-types',
+        icon: 'ontology',
         isActive: false
       }
     ]

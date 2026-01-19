@@ -4,6 +4,7 @@ import Header from '@/components/layout/header';
 import { InfoSidebar } from '@/components/layout/info-sidebar';
 import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { UnsavedChangesProvider } from '@/hooks/use-unsaved-changes';
 import { cookies } from 'next/headers';
 
 export default async function DashboardLayout({
@@ -16,18 +17,18 @@ export default async function DashboardLayout({
   const defaultOpen = cookieStore.get('sidebar_state')?.value === 'true';
   return (
     <KBar>
-      <SidebarProvider defaultOpen={defaultOpen}>
-        <InfobarProvider defaultOpen={false}>
-          <AppSidebar />
-          <SidebarInset className='overflow-x-hidden'>
-            <Header />
-            {/* page main content */}
-            {children}
-            {/* page main content ends */}
-          </SidebarInset>
-          <InfoSidebar side='right' />
-        </InfobarProvider>
-      </SidebarProvider>
+      <UnsavedChangesProvider>
+        <SidebarProvider defaultOpen={defaultOpen}>
+          <InfobarProvider defaultOpen={false}>
+            <AppSidebar />
+            <SidebarInset className='overflow-x-hidden'>
+              <Header />
+              {children}
+            </SidebarInset>
+            <InfoSidebar side='right' />
+          </InfobarProvider>
+        </SidebarProvider>
+      </UnsavedChangesProvider>
     </KBar>
   );
 }

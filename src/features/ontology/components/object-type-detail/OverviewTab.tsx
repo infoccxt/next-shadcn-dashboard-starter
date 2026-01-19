@@ -10,10 +10,6 @@ import {
   LinkType,
   Attribute
 } from '@/features/ontology/types';
-import {
-  DetailList,
-  DetailItem
-} from '@/features/ontology/components/shared/DetailList';
 import { ResourceListItem } from '@/features/ontology/components/shared/ResourceListItem';
 import {
   CubeIcon,
@@ -23,7 +19,8 @@ import {
   TagIcon
 } from '@heroicons/react/24/outline';
 import { DataPreviewTable } from './DataPreviewTable';
-import { CopyButton } from '@/components/shared/CopyButton';
+import { getObjectInstancesByType } from '@/mocks/ontology';
+import { BasicInfoCard } from '../shared/BasicInfoCard';
 
 interface OverviewTabProps {
   objectType: ObjectType;
@@ -41,71 +38,27 @@ export function OverviewTab({
   const { t } = useI18n();
   const rid = `ri.ontology.main.object-type.${objectType.id}`;
 
+  const { items: instances } = getObjectInstancesByType(objectType.id);
+  const actualObjectCount = instances?.length ?? 0;
+
   return (
     <div className='flex flex-col space-y-6'>
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr,300px]'>
-        <div className='bg-card border-border h-full rounded-lg border p-4'>
-          <DetailList>
-            <DetailItem label={t('Name', '名称')} value={objectType.name} />
-            <DetailItem
-              label={t('Object Count', '对象数量')}
-              value={objectType.objectCount?.toLocaleString() ?? 0}
-            />
-            <DetailItem
-              label={t('API Name', 'API 名称')}
-              value={<span className='font-mono'>{objectType.apiName}</span>}
-            />
-            <DetailItem
-              label='RID'
-              value={
-                <div className='flex items-center gap-1'>
-                  <span className='max-w-xs truncate font-mono' title={rid}>
-                    {rid}
-                  </span>
-                  <CopyButton
-                    value={rid}
-                    label={t('Copy RID', '复制 RID')}
-                    copiedLabel={t('Copied!', '已复制！')}
-                  />
-                </div>
-              }
-            />
-            <DetailItem
-              label={t('Created', '创建时间')}
-              value={new Date(objectType.createdAt).toLocaleDateString()}
-            />
-            <DetailItem
-              label={t('Updated', '更新时间')}
-              value={new Date(objectType.updatedAt).toLocaleDateString()}
-            />
-          </DetailList>
-        </div>
-
-        <div className='bg-destructive/10 border-destructive/20 flex h-full flex-col rounded-lg border p-4'>
-          <p className='text-destructive mb-3 text-xs font-semibold'>
-            {t('Phase 1 - Not Implemented', '第一期不实现')}
-          </p>
-          <DetailList className='flex-1'>
-            <DetailItem
-              label={t('Visibility', '可见性')}
-              value={objectType.visibility}
-              className='text-muted-foreground'
-            />
-            <DetailItem
-              label={t('Edits', '编辑')}
-              value={
-                <Badge
-                  variant='outline'
-                  className='border-destructive/20 text-destructive bg-destructive/10'
-                >
-                  {t('Disabled', '禁用')}
-                </Badge>
-              }
-              className='text-muted-foreground'
-            />
-          </DetailList>
-        </div>
-      </div>
+      <BasicInfoCard
+        name={objectType.name}
+        apiName={objectType.apiName}
+        rid={rid}
+        description={objectType.description}
+        createdAt={objectType.createdAt}
+        updatedAt={objectType.updatedAt}
+        dataStatus={objectType.dataStatus}
+        lastSyncedAt={objectType.lastSyncedAt}
+        additionalFields={[
+          {
+            label: t('Object Count', '对象数量'),
+            value: actualObjectCount.toLocaleString()
+          }
+        ]}
+      />
 
       <div className='grid grid-cols-3 gap-6'>
         <Card>
@@ -253,7 +206,10 @@ export function OverviewTab({
         </Card>
       </div>
 
-      <DataPreviewTable />
+      <DataPreviewTable
+        objectTypeId={objectType.id}
+        dataStatus={objectType.dataStatus}
+      />
     </div>
   );
 }

@@ -11,7 +11,7 @@ export default function SearchInput() {
     <div className='w-full space-y-2'>
       <Button
         variant='outline'
-        className='bg-background text-muted-foreground relative h-9 w-full justify-start rounded-md text-sm font-normal shadow-none sm:pr-12 md:w-40 lg:w-64'
+        className='bg-background text-muted-foreground relative h-9 w-full justify-start rounded-md text-sm font-normal shadow-none sm:pr-12'
         onClick={query.toggle}
       >
         <IconSearch className='mr-2 h-4 w-4' />

@@ -1,35 +1,323 @@
 import type { ActionType } from '@/features/ontology/types';
 import type { ScenarioKind } from '@/mocks/scenario';
-import { isoDays } from './_shared';
+import { isoDays, generateActionTypeRID } from './_shared';
 import { mockObjectTypes } from './object-types';
 
-export const mockActionTypes: ActionType[] = Array.from({ length: 54 }).map(
-  (_, idx) => {
-    const kind = (
-      idx % 4 === 0
-        ? 'Object'
-        : idx % 4 === 1
-          ? 'Link'
-          : idx % 4 === 2
-            ? 'Webhook'
-            : 'Function'
-    ) as ActionType['kind'];
-    const objectType = mockObjectTypes[idx % mockObjectTypes.length];
+const findObjectType = (apiName: string) =>
+  mockObjectTypes.find((ot) => ot.apiName === apiName);
 
-    return {
-      id: `act-${idx + 1}`,
-      name: `动作 ${String(idx + 1).padStart(2, '0')}`,
-      apiName: `action_${idx + 1}`,
-      kind,
-      description: idx % 6 === 0 ? '这是一个演示文案' : undefined,
-      status: idx % 10 === 0 ? 'Experimental' : 'Active',
-      objectTypeId: objectType.id,
-      objectTypeName: objectType.name,
-      createdAt: isoDays(5 + idx),
-      createdBy: idx % 3 === 0 ? 'System' : idx % 3 === 1 ? 'Platform' : 'Ops'
-    };
+const actionTypeUuids: Record<string, string> = {
+  bringServerOnline: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
+  takeServerOffline: 'b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e',
+  assignDataCenter: 'c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f',
+  calculateCpuUsage: 'd4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a',
+  calculateStorageUsage: 'e5f6a7b8-c9d0-1e2f-3a4b-5c6d7e8f9a0b',
+  sendAlertNotification: 'f6a7b8c9-d0e1-2f3a-4b5c-6d7e8f9a0b1c',
+  createVirtualMachine: 'a7b8c9d0-e1f2-3a4b-5c6d-7e8f9a0b1c2d',
+  deleteVirtualMachine: 'b8c9d0e1-f2a3-4b5c-6d7e-8f9a0b1c2d3e',
+  configureVlan: 'c9d0e1f2-a3b4-5c6d-7e8f-9a0b1c2d3e4f',
+  addFirewallRule: 'd0e1f2a3-b4c5-6d7e-8f9a-0b1c2d3e4f5a',
+  connectNetwork: 'e1f2a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a6b',
+  disconnectNetwork: 'f2a3b4c5-d6e7-8f9a-0b1c-2d3e4f5a6b7c',
+  backupData: 'a3b4c5d6-e7f8-9a0b-1c2d-3e4f5a6b7c8d',
+  healthCheck: 'b4c5d6e7-f8a9-0b1c-2d3e-4f5a6b7c8d9e',
+  expandStorage: 'c5d6e7f8-a9b0-1c2d-3e4f-5a6b7c8d9e0f',
+  createAlertRule: 'd6e7f8a9-b0c1-2d3e-4f5a-6b7c8d9e0f1a',
+  syncConfiguration: 'e7f8a9b0-c1d2-3e4f-5a6b-7c8d9e0f1a2b',
+  formatIpAddress: 'f8a9b0c1-d2e3-4f5a-6b7c-8d9e0f1a2b3c',
+  calculateBandwidth: 'a9b0c1d2-e3f4-5a6b-7c8d-9e0f1a2b3c4d',
+  assetInventory: 'b0c1d2e3-f4a5-6b7c-8d9e-0f1a2b3c4d5e'
+};
+
+export const mockActionTypes: ActionType[] = [
+  {
+    id: 'bringServerOnline',
+    rid: generateActionTypeRID('bringServerOnline'),
+    uuid: actionTypeUuids.bringServerOnline,
+    name: '上线服务器',
+    apiName: 'bringServerOnline',
+    kind: 'Object',
+    description: '将服务器状态修改为运行中',
+    status: 'Active',
+    objectTypeId: 'PhysicalServer',
+    objectTypeName: findObjectType('PhysicalServer')?.name,
+    createdAt: isoDays(5, 10, 15, 30),
+    createdBy: 'System'
+  },
+  {
+    id: 'takeServerOffline',
+    rid: generateActionTypeRID('takeServerOffline'),
+    uuid: actionTypeUuids.takeServerOffline,
+    name: '下线服务器',
+    apiName: 'takeServerOffline',
+    kind: 'Object',
+    description: '将服务器状态修改为已下线',
+    status: 'Active',
+    objectTypeId: 'PhysicalServer',
+    objectTypeName: findObjectType('PhysicalServer')?.name,
+    createdAt: isoDays(6, 11, 22, 45),
+    createdBy: 'System'
+  },
+  {
+    id: 'assignDataCenter',
+    rid: generateActionTypeRID('assignDataCenter'),
+    uuid: actionTypeUuids.assignDataCenter,
+    name: '分配机房',
+    apiName: 'assignDataCenter',
+    kind: 'Link',
+    description: '建立服务器与机房的关联关系',
+    status: 'Active',
+    objectTypeId: 'PhysicalServer',
+    objectTypeName: findObjectType('PhysicalServer')?.name,
+    createdAt: isoDays(7, 9, 35, 20),
+    createdBy: 'Platform'
+  },
+  {
+    id: 'calculateCpuUsage',
+    rid: generateActionTypeRID('calculateCpuUsage'),
+    uuid: actionTypeUuids.calculateCpuUsage,
+    name: '计算CPU使用率',
+    apiName: 'calculateCpuUsage',
+    kind: 'Function',
+    description: '调用函数计算服务器CPU使用率',
+    status: 'Active',
+    objectTypeId: 'PhysicalServer',
+    objectTypeName: findObjectType('PhysicalServer')?.name,
+    functionId: 'calculateCpuUsage',
+    createdAt: isoDays(8, 14, 48, 55),
+    createdBy: 'System'
+  },
+  {
+    id: 'calculateStorageUsage',
+    rid: generateActionTypeRID('calculateStorageUsage'),
+    uuid: actionTypeUuids.calculateStorageUsage,
+    name: '计算存储使用率',
+    apiName: 'calculateStorageUsage',
+    kind: 'Function',
+    description: '调用函数计算存储阵列使用率',
+    status: 'Active',
+    objectTypeId: 'StorageArray',
+    objectTypeName: findObjectType('StorageArray')?.name,
+    functionId: 'calculateStorageUsage',
+    createdAt: isoDays(9, 12, 28, 40),
+    createdBy: 'System'
+  },
+  {
+    id: 'sendAlertNotification',
+    rid: generateActionTypeRID('sendAlertNotification'),
+    uuid: actionTypeUuids.sendAlertNotification,
+    name: '发送告警通知',
+    apiName: 'sendAlertNotification',
+    kind: 'Webhook',
+    description: '触发webhook发送告警通知',
+    status: 'Active',
+    objectTypeId: 'AlertRule',
+    objectTypeName: findObjectType('AlertRule')?.name,
+    createdAt: isoDays(10, 15, 52, 12),
+    createdBy: 'Platform'
+  },
+  {
+    id: 'createVirtualMachine',
+    rid: generateActionTypeRID('createVirtualMachine'),
+    uuid: actionTypeUuids.createVirtualMachine,
+    name: '创建虚拟机',
+    apiName: 'createVirtualMachine',
+    kind: 'Object',
+    description: '创建新的虚拟机实例',
+    status: 'Active',
+    objectTypeId: 'VirtualMachine',
+    objectTypeName: findObjectType('VirtualMachine')?.name,
+    createdAt: isoDays(11, 8, 18, 25),
+    createdBy: 'Ops'
+  },
+  {
+    id: 'deleteVirtualMachine',
+    rid: generateActionTypeRID('deleteVirtualMachine'),
+    uuid: actionTypeUuids.deleteVirtualMachine,
+    name: '删除虚拟机',
+    apiName: 'deleteVirtualMachine',
+    kind: 'Object',
+    description: '删除虚拟机实例',
+    status: 'Active',
+    objectTypeId: 'VirtualMachine',
+    objectTypeName: findObjectType('VirtualMachine')?.name,
+    createdAt: isoDays(12, 13, 42, 38),
+    createdBy: 'Ops'
+  },
+  {
+    id: 'configureVlan',
+    rid: generateActionTypeRID('configureVlan'),
+    uuid: actionTypeUuids.configureVlan,
+    name: '配置VLAN',
+    apiName: 'configureVlan',
+    kind: 'Object',
+    description: '修改交换机VLAN配置',
+    status: 'Active',
+    objectTypeId: 'CoreSwitch',
+    objectTypeName: findObjectType('CoreSwitch')?.name,
+    createdAt: isoDays(13, 10, 25, 50),
+    createdBy: 'Platform'
+  },
+  {
+    id: 'addFirewallRule',
+    rid: generateActionTypeRID('addFirewallRule'),
+    uuid: actionTypeUuids.addFirewallRule,
+    name: '添加防火墙规则',
+    apiName: 'addFirewallRule',
+    kind: 'Function',
+    description: '添加防火墙规则并验证',
+    status: 'Active',
+    objectTypeId: 'Firewall',
+    objectTypeName: findObjectType('Firewall')?.name,
+    functionId: 'validateFirewallRule',
+    createdAt: isoDays(14, 16, 38, 15),
+    createdBy: 'Platform'
+  },
+  {
+    id: 'connectNetwork',
+    rid: generateActionTypeRID('connectNetwork'),
+    uuid: actionTypeUuids.connectNetwork,
+    name: '连接网络',
+    apiName: 'connectNetwork',
+    kind: 'Link',
+    description: '建立服务器与交换机的网络连接',
+    status: 'Active',
+    objectTypeId: 'PhysicalServer',
+    objectTypeName: findObjectType('PhysicalServer')?.name,
+    createdAt: isoDays(15, 11, 55, 22),
+    createdBy: 'System'
+  },
+  {
+    id: 'disconnectNetwork',
+    rid: generateActionTypeRID('disconnectNetwork'),
+    uuid: actionTypeUuids.disconnectNetwork,
+    name: '断开网络',
+    apiName: 'disconnectNetwork',
+    kind: 'Link',
+    description: '断开服务器与交换机的网络连接',
+    status: 'Active',
+    objectTypeId: 'PhysicalServer',
+    objectTypeName: findObjectType('PhysicalServer')?.name,
+    createdAt: isoDays(16, 9, 12, 48),
+    createdBy: 'System'
+  },
+  {
+    id: 'backupData',
+    rid: generateActionTypeRID('backupData'),
+    uuid: actionTypeUuids.backupData,
+    name: '备份数据',
+    apiName: 'backupData',
+    kind: 'Object',
+    description: '触发数据备份任务',
+    status: 'Active',
+    objectTypeId: 'BackupSystem',
+    objectTypeName: findObjectType('BackupSystem')?.name,
+    createdAt: isoDays(17, 14, 28, 33),
+    createdBy: 'Ops'
+  },
+  {
+    id: 'healthCheck',
+    rid: generateActionTypeRID('healthCheck'),
+    uuid: actionTypeUuids.healthCheck,
+    name: '健康检查',
+    apiName: 'healthCheck',
+    kind: 'Function',
+    description: '检查负载均衡器后端服务健康状态',
+    status: 'Active',
+    objectTypeId: 'LoadBalancer',
+    objectTypeName: findObjectType('LoadBalancer')?.name,
+    functionId: 'checkBackendHealth',
+    createdAt: isoDays(18, 12, 45, 18),
+    createdBy: 'System'
+  },
+  {
+    id: 'expandStorage',
+    rid: generateActionTypeRID('expandStorage'),
+    uuid: actionTypeUuids.expandStorage,
+    name: '扩容存储',
+    apiName: 'expandStorage',
+    kind: 'Function',
+    description: '计算并增加存储容量',
+    status: 'Active',
+    objectTypeId: 'StorageArray',
+    objectTypeName: findObjectType('StorageArray')?.name,
+    functionId: 'calculateRequiredCapacity',
+    createdAt: isoDays(19, 15, 32, 55),
+    createdBy: 'Ops'
+  },
+  {
+    id: 'createAlertRule',
+    rid: generateActionTypeRID('createAlertRule'),
+    uuid: actionTypeUuids.createAlertRule,
+    name: '创建告警规则',
+    apiName: 'createAlertRule',
+    kind: 'Object',
+    description: '创建新的监控告警规则',
+    status: 'Active',
+    objectTypeId: 'AlertRule',
+    objectTypeName: findObjectType('AlertRule')?.name,
+    createdAt: isoDays(20, 8, 19, 42),
+    createdBy: 'Platform'
+  },
+  {
+    id: 'syncConfiguration',
+    rid: generateActionTypeRID('syncConfiguration'),
+    uuid: actionTypeUuids.syncConfiguration,
+    name: '同步配置',
+    apiName: 'syncConfiguration',
+    kind: 'Webhook',
+    description: '同步配置到目标系统',
+    status: 'Active',
+    objectTypeId: 'ConfigManagement',
+    objectTypeName: findObjectType('ConfigManagement')?.name,
+    createdAt: isoDays(21, 13, 48, 28),
+    createdBy: 'System'
+  },
+  {
+    id: 'formatIpAddress',
+    rid: generateActionTypeRID('formatIpAddress'),
+    uuid: actionTypeUuids.formatIpAddress,
+    name: '格式化IP地址',
+    apiName: 'formatIpAddress',
+    kind: 'Function',
+    description: '格式化并验证IP地址',
+    status: 'Active',
+    objectTypeId: 'NetworkInterface',
+    objectTypeName: findObjectType('NetworkInterface')?.name,
+    functionId: 'formatIpAddress',
+    createdAt: isoDays(22, 10, 22, 15),
+    createdBy: 'Platform'
+  },
+  {
+    id: 'calculateBandwidth',
+    rid: generateActionTypeRID('calculateBandwidth'),
+    uuid: actionTypeUuids.calculateBandwidth,
+    name: '计算网络带宽',
+    apiName: 'calculateBandwidth',
+    kind: 'Function',
+    description: '计算网络接口带宽使用',
+    status: 'Active',
+    objectTypeId: 'NetworkInterface',
+    objectTypeName: findObjectType('NetworkInterface')?.name,
+    functionId: 'calculateBandwidth',
+    createdAt: isoDays(23, 11, 55, 38),
+    createdBy: 'System'
+  },
+  {
+    id: 'assetInventory',
+    rid: generateActionTypeRID('assetInventory'),
+    uuid: actionTypeUuids.assetInventory,
+    name: '资产盘点',
+    apiName: 'assetInventory',
+    kind: 'Object',
+    description: '执行资产盘点操作',
+    status: 'Active',
+    objectTypeId: 'AssetManagement',
+    objectTypeName: findObjectType('AssetManagement')?.name,
+    createdAt: isoDays(24, 14, 38, 52),
+    createdBy: 'Ops'
   }
-);
+];
 
 export function getOntologyActionTypes(kind: ScenarioKind = 'normal') {
   if (kind === 'error') {

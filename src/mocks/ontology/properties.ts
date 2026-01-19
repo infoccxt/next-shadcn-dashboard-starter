@@ -1,126 +1,4166 @@
 import type { ScenarioKind } from '@/mocks/scenario';
+import type { Attribute } from '@/features/ontology/types';
+import {
+  isoDays,
+  generatePropertyRID,
+  generateUUID,
+  OBJECT_TYPE_IDS
+} from './_shared';
+import { mockObjectTypes } from './object-types';
 
-export type OntologyProperty = {
-  id: string;
-  name: string;
+export type PropertyDataType = Attribute['dataType'];
+export type OntologyProperty = Attribute & {
   objectType: string;
   objectTypeId: string;
-  type: 'String' | 'Number' | 'Date' | 'Boolean';
-  isPrimaryKey?: boolean;
-  isTitle?: boolean;
-  status: 'Active' | 'Experimental';
+  createdAt: string;
+  updatedAt: string;
+  createdBy: string;
 };
 
-const baseProperties: OntologyProperty[] = [
-  {
-    id: 'customer-id',
-    name: 'Customer Id',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'String',
-    isPrimaryKey: true,
-    status: 'Active'
-  },
-  {
-    id: 'customer-full-name',
-    name: 'Full Name',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'String',
-    isTitle: true,
-    status: 'Active'
-  },
-  {
-    id: 'customer-email',
-    name: 'Email',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'String',
-    status: 'Active'
-  },
-  {
-    id: 'customer-status',
-    name: 'Status',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'String',
-    status: 'Active'
-  },
-  {
-    id: 'customer-segment',
-    name: 'Segment',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'String',
-    status: 'Experimental'
-  },
-  {
-    id: 'customer-ltv',
-    name: 'Lifetime Value',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'Number',
-    status: 'Active'
-  },
-  {
-    id: 'customer-created-date',
-    name: 'Created Date',
-    objectType: '众效机构',
-    objectTypeId: 'ot-1',
-    type: 'Date',
-    status: 'Active'
-  },
-  {
-    id: 'product-id',
-    name: 'Product Id',
-    objectType: '账单类',
-    objectTypeId: 'ot-2',
-    type: 'String',
-    isPrimaryKey: true,
-    status: 'Active'
-  },
-  {
-    id: 'product-name',
-    name: 'Product Name',
-    objectType: '账单类',
-    objectTypeId: 'ot-2',
-    type: 'String',
-    isTitle: true,
-    status: 'Active'
-  },
-  {
-    id: 'product-price',
-    name: 'Price',
-    objectType: '账单类',
-    objectTypeId: 'ot-2',
-    type: 'Number',
-    status: 'Active'
-  },
-  {
-    id: 'order-id',
-    name: 'Order Id',
-    objectType: '办公机构',
-    objectTypeId: 'ot-3',
-    type: 'String',
-    isPrimaryKey: true,
-    status: 'Active'
-  },
-  {
-    id: 'order-date',
-    name: 'Order Date',
-    objectType: '办公机构',
-    objectTypeId: 'ot-3',
-    type: 'Date',
-    status: 'Active'
-  },
-  {
-    id: 'order-total',
-    name: 'Total Amount',
-    objectType: '办公机构',
-    objectTypeId: 'ot-3',
-    type: 'Number',
-    status: 'Active'
+const findObjectType = (apiName: string) =>
+  mockObjectTypes.find((ot) => ot.apiName === apiName);
+
+const createProperty = (
+  id: string,
+  name: string,
+  apiName: string,
+  objectTypeApiName: string,
+  dataType: PropertyDataType,
+  options: Partial<OntologyProperty> = {}
+): OntologyProperty => {
+  const objectType = findObjectType(objectTypeApiName);
+  if (!objectType) {
+    throw new Error(`Object type not found: ${objectTypeApiName}`);
   }
+
+  const dayOffset = parseInt(id.replace('prop-', ''));
+
+  return {
+    id: apiName,
+    rid: generatePropertyRID(apiName),
+    uuid: generateUUID(),
+    name,
+    apiName,
+    objectType: objectType.name,
+    objectTypeId: objectType.id,
+    dataType,
+    isPrimaryKey: options.isPrimaryKey ?? false,
+    isTitle: options.isTitle ?? false,
+    required: options.required ?? false,
+    description: options.description,
+    status: options.status ?? 'Active',
+    createdAt: isoDays(dayOffset, 10, 15, 30),
+    updatedAt: isoDays(dayOffset, 10, 15, 30),
+    createdBy: options.createdBy ?? 'system'
+  };
+};
+
+let propId = 1;
+const nextId = () => `prop-${String(propId++).padStart(3, '0')}`;
+
+const dataCenterProperties = (dcApiName: string) => [
+  createProperty(nextId(), 'ID', 'id', dcApiName, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(nextId(), '名称', 'name', dcApiName, 'String', {
+    isTitle: true,
+    required: true
+  }),
+  createProperty(nextId(), '地址', 'address', dcApiName, 'String', {
+    required: true
+  }),
+  createProperty(nextId(), '城市', 'city', dcApiName, 'String', {
+    required: true
+  }),
+  createProperty(nextId(), '省份', 'province', dcApiName, 'String'),
+  createProperty(nextId(), '面积', 'area', dcApiName, 'Double', {
+    description: '单位:平方米'
+  }),
+  createProperty(nextId(), '温度', 'temperature', dcApiName, 'Double', {
+    description: '当前温度,单位:摄氏度'
+  }),
+  createProperty(nextId(), '湿度', 'humidity', dcApiName, 'Double', {
+    description: '当前湿度,单位:%'
+  }),
+  createProperty(nextId(), '电力容量', 'powerCapacity', dcApiName, 'Double', {
+    description: '单位:kW'
+  }),
+  createProperty(nextId(), '已用电力', 'powerUsed', dcApiName, 'Double', {
+    description: '单位:kW'
+  }),
+  createProperty(nextId(), '机柜数量', 'rackCount', dcApiName, 'Integer'),
+  createProperty(nextId(), '服务器数量', 'serverCount', dcApiName, 'Integer'),
+  createProperty(nextId(), '运营商', 'operator', dcApiName, 'String'),
+  createProperty(nextId(), '等级', 'tier', dcApiName, 'String', {
+    description: 'T1/T2/T3/T4'
+  }),
+  createProperty(nextId(), '建成时间', 'constructionDate', dcApiName, 'Date'),
+  createProperty(nextId(), '负责人', 'manager', dcApiName, 'String'),
+  createProperty(nextId(), '联系电话', 'contactPhone', dcApiName, 'String'),
+  createProperty(nextId(), '运营状态', 'operationStatus', dcApiName, 'String', {
+    description: '运营中/维护中/已停用'
+  }),
+  createProperty(
+    nextId(),
+    '网络出口带宽',
+    'networkBandwidth',
+    dcApiName,
+    'Integer',
+    { description: '单位:Gbps' }
+  ),
+  createProperty(
+    nextId(),
+    '消防系统',
+    'fireProtectionType',
+    dcApiName,
+    'String'
+  ),
+  createProperty(nextId(), '空调系统数量', 'hvacCount', dcApiName, 'Integer'),
+  createProperty(nextId(), 'UPS数量', 'upsCount', dcApiName, 'Integer'),
+  createProperty(nextId(), '柴油发电机', 'hasGenerator', dcApiName, 'Boolean'),
+  createProperty(nextId(), '安防级别', 'securityLevel', dcApiName, 'String'),
+  createProperty(nextId(), '认证资质', 'certifications', dcApiName, 'String', {
+    description: 'ISO27001等'
+  }),
+  createProperty(
+    nextId(),
+    '最后巡检时间',
+    'lastInspectionTime',
+    dcApiName,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '最后维护时间',
+    'lastMaintenanceTime',
+    dcApiName,
+    'Timestamp'
+  ),
+  createProperty(nextId(), '备注', 'remarks', dcApiName, 'String'),
+  createProperty(nextId(), '创建时间', 'createdAt', dcApiName, 'Timestamp', {
+    required: true
+  }),
+  createProperty(nextId(), '更新时间', 'updatedAt', dcApiName, 'Timestamp')
+];
+
+const allProperties: OntologyProperty[] = [
+  ...dataCenterProperties(OBJECT_TYPE_IDS.BEIJING_DC),
+  ...dataCenterProperties(OBJECT_TYPE_IDS.SHANGHAI_DC),
+  ...dataCenterProperties(OBJECT_TYPE_IDS.SHENYANG_DC),
+  ...dataCenterProperties(OBJECT_TYPE_IDS.GUANGZHOU_DC),
+  ...dataCenterProperties(OBJECT_TYPE_IDS.SHENZHEN_DC),
+  ...dataCenterProperties(OBJECT_TYPE_IDS.HANGZHOU_DC),
+  ...dataCenterProperties(OBJECT_TYPE_IDS.NANJING_DC),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.RACK, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '编号',
+    'rackNumber',
+    OBJECT_TYPE_IDS.RACK,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.RACK,
+    'String',
+    { required: true }
+  ),
+  createProperty(nextId(), 'U数', 'uCount', OBJECT_TYPE_IDS.RACK, 'Integer', {
+    description: '标准42U'
+  }),
+  createProperty(nextId(), '已用U数', 'usedU', OBJECT_TYPE_IDS.RACK, 'Integer'),
+  createProperty(
+    nextId(),
+    '电力容量',
+    'powerCapacity',
+    OBJECT_TYPE_IDS.RACK,
+    'Double',
+    { description: '单位:kW' }
+  ),
+  createProperty(
+    nextId(),
+    '当前负载',
+    'currentLoad',
+    OBJECT_TYPE_IDS.RACK,
+    'Double'
+  ),
+  createProperty(nextId(), '位置', 'location', OBJECT_TYPE_IDS.RACK, 'String', {
+    description: '区域-行-列'
+  }),
+  createProperty(nextId(), '状态', 'status', OBJECT_TYPE_IDS.RACK, 'String'),
+  createProperty(nextId(), '负责人', 'owner', OBJECT_TYPE_IDS.RACK, 'String'),
+  createProperty(
+    nextId(),
+    'PDU类型',
+    'pduType',
+    OBJECT_TYPE_IDS.RACK,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '网络接入',
+    'networkAccess',
+    OBJECT_TYPE_IDS.RACK,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '重量限制',
+    'weightLimit',
+    OBJECT_TYPE_IDS.RACK,
+    'Double',
+    { description: '单位:kg' }
+  ),
+  createProperty(
+    nextId(),
+    '当前重量',
+    'currentWeight',
+    OBJECT_TYPE_IDS.RACK,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.RACK,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '最后检查时间',
+    'lastCheckTime',
+    OBJECT_TYPE_IDS.RACK,
+    'Timestamp'
+  ),
+  createProperty(nextId(), '备注', 'remarks', OBJECT_TYPE_IDS.RACK, 'String'),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.RACK,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.RACK,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.UPS, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.UPS,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(nextId(), '型号', 'model', OBJECT_TYPE_IDS.UPS, 'String', {
+    required: true
+  }),
+  createProperty(nextId(), '容量', 'capacity', OBJECT_TYPE_IDS.UPS, 'Double', {
+    description: '单位:kVA'
+  }),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.UPS,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '在线状态',
+    'onlineStatus',
+    OBJECT_TYPE_IDS.UPS,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '电池寿命',
+    'batteryLife',
+    OBJECT_TYPE_IDS.UPS,
+    'Integer',
+    { description: '单位:月' }
+  ),
+  createProperty(
+    nextId(),
+    '负载率',
+    'loadRate',
+    OBJECT_TYPE_IDS.UPS,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '输入电压',
+    'inputVoltage',
+    OBJECT_TYPE_IDS.UPS,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '输出电压',
+    'outputVoltage',
+    OBJECT_TYPE_IDS.UPS,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '电池剩余时间',
+    'batteryRemainingTime',
+    OBJECT_TYPE_IDS.UPS,
+    'Integer',
+    { description: '单位:分钟' }
+  ),
+  createProperty(
+    nextId(),
+    '最后维护时间',
+    'lastMaintenanceTime',
+    OBJECT_TYPE_IDS.UPS,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '保修到期日',
+    'warrantyExpiryDate',
+    OBJECT_TYPE_IDS.UPS,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.UPS,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.UPS,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.HVAC, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.HVAC,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(nextId(), '型号', 'model', OBJECT_TYPE_IDS.HVAC, 'String'),
+  createProperty(
+    nextId(),
+    '制冷量',
+    'coolingCapacity',
+    OBJECT_TYPE_IDS.HVAC,
+    'Double',
+    { description: '单位:kW' }
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.HVAC,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '温度设定',
+    'temperatureSetpoint',
+    OBJECT_TYPE_IDS.HVAC,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '湿度设定',
+    'humiditySetpoint',
+    OBJECT_TYPE_IDS.HVAC,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '运行状态',
+    'runningStatus',
+    OBJECT_TYPE_IDS.HVAC,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '当前温度',
+    'currentTemperature',
+    OBJECT_TYPE_IDS.HVAC,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '当前湿度',
+    'currentHumidity',
+    OBJECT_TYPE_IDS.HVAC,
+    'Double'
+  ),
+  createProperty(nextId(), '功率', 'power', OBJECT_TYPE_IDS.HVAC, 'Double'),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.HVAC,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '最后维护时间',
+    'lastMaintenanceTime',
+    OBJECT_TYPE_IDS.HVAC,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.HVAC,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.HVAC,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '位置',
+    'location',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '类型',
+    'accessType',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'String',
+    { description: '指纹/刷卡/人脸' }
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '授权人数',
+    'authorizedCount',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '今日通行次数',
+    'todayAccessCount',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '最后维护时间',
+    'lastMaintenanceTime',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.ACCESS_CONTROL,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '类型',
+    'protectionType',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'String',
+    { description: '烟感/气体灭火/喷淋' }
+  ),
+  createProperty(
+    nextId(),
+    '覆盖区域',
+    'coverageArea',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '检查周期',
+    'inspectionCycle',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'Integer',
+    { description: '单位:天' }
+  ),
+  createProperty(
+    nextId(),
+    '最后检查时间',
+    'lastInspectionTime',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '传感器数量',
+    'sensorCount',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.FIRE_PROTECTION,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '主机名',
+    'hostname',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String',
+    { required: true }
+  ),
+  createProperty(
+    nextId(),
+    '管理IP',
+    'managementIp',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'CPU型号',
+    'cpuModel',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'CPU核数',
+    'cpuCores',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '内存大小',
+    'memorySize',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '硬盘容量',
+    'diskCapacity',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '硬盘类型',
+    'diskType',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String',
+    { description: 'SSD/HDD' }
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '所属机柜ID',
+    'rackId',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '操作系统',
+    'operatingSystem',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '系统版本',
+    'osVersion',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String',
+    { description: '运行中/已停机/维护中' }
+  ),
+  createProperty(
+    nextId(),
+    '序列号',
+    'serialNumber',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '厂商',
+    'vendor',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '购买日期',
+    'purchaseDate',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '保修到期日',
+    'warrantyExpiryDate',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    'CPU使用率',
+    'cpuUsage',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '内存使用率',
+    'memoryUsage',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '磁盘使用率',
+    'diskUsage',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '网络流入',
+    'networkIn',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Double',
+    { description: '单位:Mbps' }
+  ),
+  createProperty(
+    nextId(),
+    '网络流出',
+    'networkOut',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Double',
+    { description: '单位:Mbps' }
+  ),
+  createProperty(
+    nextId(),
+    '虚拟机数量',
+    'vmCount',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '上线时间',
+    'onlineTime',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '最后重启时间',
+    'lastRebootTime',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '负责人',
+    'owner',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.PHYSICAL_SERVER,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '虚拟机名称',
+    'vmName',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'vCPU数量',
+    'vcpuCount',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '内存大小',
+    'memorySize',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '磁盘容量',
+    'diskCapacity',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '所属物理机ID',
+    'hostServerId',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '操作系统',
+    'operatingSystem',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '系统版本',
+    'osVersion',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String',
+    { description: '运行中/已停止/暂停' }
+  ),
+  createProperty(
+    nextId(),
+    'UUID',
+    'uuid',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '虚拟化平台',
+    'platform',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String',
+    { description: 'VMware/KVM/Hyper-V' }
+  ),
+  createProperty(
+    nextId(),
+    'CPU使用率',
+    'cpuUsage',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '内存使用率',
+    'memoryUsage',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '磁盘使用率',
+    'diskUsage',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '网络流入',
+    'networkIn',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '网络流出',
+    'networkOut',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '快照数量',
+    'snapshotCount',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '最后启动时间',
+    'lastStartTime',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '负责人',
+    'owner',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '备注',
+    'remarks',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.VIRTUAL_MACHINE,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.CONTAINER, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '容器名称',
+    'containerName',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '容器ID',
+    'containerId',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String',
+    { required: true }
+  ),
+  createProperty(
+    nextId(),
+    '镜像名称',
+    'imageName',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '镜像版本',
+    'imageVersion',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'CPU限制',
+    'cpuLimit',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '内存限制',
+    'memoryLimit',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'Integer',
+    { description: '单位:MB' }
+  ),
+  createProperty(
+    nextId(),
+    '宿主机ID',
+    'hostId',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口映射',
+    'portMapping',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '环境变量',
+    'envVariables',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '存储卷',
+    'volumes',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '网络模式',
+    'networkMode',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '重启策略',
+    'restartPolicy',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '启动时间',
+    'startTime',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '重启次数',
+    'restartCount',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.CONTAINER,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.GPU_SERVER, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '主机名',
+    'hostname',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String',
+    { isTitle: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'GPU型号',
+    'gpuModel',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'GPU数量',
+    'gpuCount',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '显存大小',
+    'gpuMemory',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    'CPU型号',
+    'cpuModel',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'CPU核数',
+    'cpuCores',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '内存大小',
+    'memorySize',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '用途',
+    'purpose',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String',
+    { description: 'AI训练/推理/渲染' }
+  ),
+  createProperty(
+    nextId(),
+    'GPU使用率',
+    'gpuUsage',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    'GPU温度',
+    'gpuTemperature',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    'CUDA版本',
+    'cudaVersion',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '驱动版本',
+    'driverVersion',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '任务队列',
+    'taskQueue',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '负责人',
+    'owner',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.GPU_SERVER,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.EDGE_NODE, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '节点名称',
+    'nodeName',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '节点ID',
+    'nodeId',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '位置',
+    'location',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '地理坐标',
+    'coordinates',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '接入带宽',
+    'bandwidth',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Integer',
+    { description: '单位:Mbps' }
+  ),
+  createProperty(
+    nextId(),
+    '算力',
+    'computePower',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '连接状态',
+    'connectionStatus',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '延迟',
+    'latency',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Integer',
+    { description: '单位:ms' }
+  ),
+  createProperty(
+    nextId(),
+    '服务数量',
+    'serviceCount',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '负载率',
+    'loadRate',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '最后心跳时间',
+    'lastHeartbeat',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '版本号',
+    'version',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.EDGE_NODE,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '实例名称',
+    'instanceName',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '数据库类型',
+    'databaseType',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String',
+    { description: 'MySQL/PostgreSQL/MongoDB' }
+  ),
+  createProperty(
+    nextId(),
+    '版本',
+    'version',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口',
+    'port',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '宿主机ID',
+    'hostServerId',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '最大连接数',
+    'maxConnections',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '当前连接数',
+    'currentConnections',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '存储容量',
+    'storageSize',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '已用存储',
+    'usedStorage',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '库数量',
+    'databaseCount',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '表数量',
+    'tableCount',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'QPS',
+    'qps',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'TPS',
+    'tps',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '备份策略',
+    'backupPolicy',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '最后备份时间',
+    'lastBackupTime',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.DATABASE_INSTANCE,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '服务名称',
+    'serviceName',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '服务版本',
+    'version',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口',
+    'port',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '部署节点ID',
+    'deployNodeId',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'URL',
+    'serviceUrl',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '接口数量',
+    'apiCount',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '依赖服务',
+    'dependencies',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '健康检查URL',
+    'healthCheckUrl',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '负载均衡',
+    'loadBalancer',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'QPS',
+    'qps',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '响应时间',
+    'responseTime',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Integer',
+    { description: '单位:ms' }
+  ),
+  createProperty(
+    nextId(),
+    '错误率',
+    'errorRate',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '实例数量',
+    'instanceCount',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '负责人',
+    'owner',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.APPLICATION_SERVICE,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.MICROSERVICE, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '服务名称',
+    'serviceName',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '命名空间',
+    'namespace',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '版本',
+    'version',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口',
+    'port',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '实例数量',
+    'instanceCount',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '注册中心',
+    'registryCenter',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'API网关',
+    'apiGateway',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '健康状态',
+    'healthStatus',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '服务发现',
+    'serviceDiscovery',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '配置中心',
+    'configCenter',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '链路追踪',
+    'tracing',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '熔断策略',
+    'circuitBreaker',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'QPS',
+    'qps',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '负责人',
+    'owner',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.MICROSERVICE,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.CORE_SWITCH, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口数量',
+    'portCount',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '已用端口',
+    'usedPorts',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '管理IP',
+    'managementIp',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '固件版本',
+    'firmwareVersion',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'VLAN配置',
+    'vlanConfig',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '堆叠模式',
+    'stackMode',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '吞吐量',
+    'throughput',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Integer',
+    { description: '单位:Gbps' }
+  ),
+  createProperty(
+    nextId(),
+    '背板带宽',
+    'backplaneBandwidth',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'CPU使用率',
+    'cpuUsage',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '内存使用率',
+    'memoryUsage',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '温度',
+    'temperature',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '运行时长',
+    'uptime',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Integer',
+    { description: '单位:小时' }
+  ),
+  createProperty(
+    nextId(),
+    '序列号',
+    'serialNumber',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '最后配置变更时间',
+    'lastConfigChange',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.CORE_SWITCH,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口数量',
+    'portCount',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '已用端口',
+    'usedPorts',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '管理IP',
+    'managementIp',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '上联交换机ID',
+    'uplinkSwitchId',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'POE功能',
+    'poeSupport',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    'POE功率',
+    'poePower',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Integer',
+    { description: '单位:W' }
+  ),
+  createProperty(
+    nextId(),
+    '固件版本',
+    'firmwareVersion',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'VLAN',
+    'vlan',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '流量统计',
+    'trafficStats',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '所属机柜ID',
+    'rackId',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.ACCESS_SWITCH,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.CORE_ROUTER, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '吞吐量',
+    'throughput',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Integer',
+    { description: '单位:Gbps' }
+  ),
+  createProperty(
+    nextId(),
+    '管理IP',
+    'managementIp',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '路由表大小',
+    'routingTableSize',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '支持协议',
+    'protocols',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String',
+    { description: 'BGP/OSPF/EIGRP' }
+  ),
+  createProperty(
+    nextId(),
+    '接口数量',
+    'interfaceCount',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '已用接口',
+    'usedInterfaces',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'AS号',
+    'asNumber',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'BGP邻居数',
+    'bgpNeighbors',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'CPU使用率',
+    'cpuUsage',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '内存使用率',
+    'memoryUsage',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '固件版本',
+    'firmwareVersion',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '安装时间',
+    'installDate',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.CORE_ROUTER,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.FIREWALL, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(nextId(), '型号', 'model', OBJECT_TYPE_IDS.FIREWALL, 'String'),
+  createProperty(
+    nextId(),
+    '吞吐量',
+    'throughput',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer',
+    { description: '单位:Gbps' }
+  ),
+  createProperty(
+    nextId(),
+    '管理IP',
+    'managementIp',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '规则数量',
+    'ruleCount',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '安全策略',
+    'securityPolicy',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '并发连接数',
+    'concurrentConnections',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '最大连接数',
+    'maxConnections',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'NAT规则数',
+    'natRules',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'VPN隧道数',
+    'vpnTunnels',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'IPS功能',
+    'ipsEnabled',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '阻断次数',
+    'blockCount',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '威胁检测数',
+    'threatCount',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'CPU使用率',
+    'cpuUsage',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '内存使用率',
+    'memoryUsage',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '最后规则更新时间',
+    'lastRuleUpdate',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.FIREWALL,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '设备名称',
+    'deviceName',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '并发连接数',
+    'concurrentConnections',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '最大并发数',
+    'maxConcurrent',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'VIP地址',
+    'vipAddress',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '负载均衡算法',
+    'algorithm',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String',
+    { description: '轮询/最少连接/IP哈希' }
+  ),
+  createProperty(
+    nextId(),
+    '后端服务器列表',
+    'backendServers',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '健康检查方式',
+    'healthCheckMethod',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '健康检查间隔',
+    'healthCheckInterval',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Integer',
+    { description: '单位:秒' }
+  ),
+  createProperty(
+    nextId(),
+    '会话保持',
+    'sessionPersistence',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    'SSL卸载',
+    'sslOffload',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '流量统计',
+    'trafficStats',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '活跃服务器数',
+    'activeServers',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'QPS',
+    'qps',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.LOAD_BALANCER,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '接口名称',
+    'interfaceName',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    'MAC地址',
+    'macAddress',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '速率',
+    'speed',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String',
+    { description: '1G/10G/40G/100G' }
+  ),
+  createProperty(
+    nextId(),
+    '所属设备ID',
+    'deviceId',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String',
+    { description: 'up/down' }
+  ),
+  createProperty(
+    nextId(),
+    '双工模式',
+    'duplex',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String',
+    { description: 'full/half' }
+  ),
+  createProperty(
+    nextId(),
+    'IP地址',
+    'ipAddress',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '子网掩码',
+    'subnetMask',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '流入流量',
+    'inboundTraffic',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'Double',
+    { description: '单位:Mbps' }
+  ),
+  createProperty(
+    nextId(),
+    '流出流量',
+    'outboundTraffic',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'Double',
+    { description: '单位:Mbps' }
+  ),
+  createProperty(
+    nextId(),
+    '错误包数',
+    'errorPackets',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '丢包数',
+    'droppedPackets',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.NETWORK_INTERFACE,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '编号',
+    'cableNumber',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '类型',
+    'cableType',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String',
+    { description: '网线/光纤' }
+  ),
+  createProperty(
+    nextId(),
+    '规格',
+    'specification',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String',
+    { description: 'Cat5e/Cat6/单模/多模' }
+  ),
+  createProperty(
+    nextId(),
+    '长度',
+    'length',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'Double',
+    { description: '单位:米' }
+  ),
+  createProperty(
+    nextId(),
+    '端口A',
+    'portA',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '端口B',
+    'portB',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '安装日期',
+    'installDate',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.NETWORK_CABLE,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '模块名称',
+    'moduleName',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '波长',
+    'wavelength',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'String',
+    { description: '850nm/1310nm/1550nm' }
+  ),
+  createProperty(
+    nextId(),
+    '传输距离',
+    'distance',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'Integer',
+    { description: '单位:米' }
+  ),
+  createProperty(
+    nextId(),
+    '所属接口ID',
+    'interfaceId',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '发送功率',
+    'txPower',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'Double',
+    { description: '单位:dBm' }
+  ),
+  createProperty(
+    nextId(),
+    '接收功率',
+    'rxPower',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'Double',
+    { description: '单位:dBm' }
+  ),
+  createProperty(
+    nextId(),
+    '温度',
+    'temperature',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.OPTICAL_MODULE,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '阵列名称',
+    'arrayName',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '型号',
+    'model',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '总容量',
+    'totalCapacity',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer',
+    { description: '单位:TB' }
+  ),
+  createProperty(
+    nextId(),
+    '已用容量',
+    'usedCapacity',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer',
+    { description: '单位:TB' }
+  ),
+  createProperty(
+    nextId(),
+    '可用容量',
+    'availableCapacity',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer',
+    { description: '单位:TB' }
+  ),
+  createProperty(
+    nextId(),
+    'RAID级别',
+    'raidLevel',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String',
+    { description: 'RAID0/1/5/6/10' }
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '控制器数量',
+    'controllerCount',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '磁盘数量',
+    'diskCount',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'SSD数量',
+    'ssdCount',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'HDD数量',
+    'hddCount',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'LUN数量',
+    'lunCount',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'IOPS',
+    'iops',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '读吞吐量',
+    'readThroughput',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer',
+    { description: '单位:MB/s' }
+  ),
+  createProperty(
+    nextId(),
+    '写吞吐量',
+    'writeThroughput',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Integer',
+    { description: '单位:MB/s' }
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '管理IP',
+    'managementIp',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '固件版本',
+    'firmwareVersion',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '序列号',
+    'serialNumber',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '厂商',
+    'vendor',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '购买日期',
+    'purchaseDate',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '保修到期日',
+    'warrantyExpiryDate',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '最后健康检查时间',
+    'lastHealthCheck',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.STORAGE_ARRAY,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.DISK, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '序列号',
+    'serialNumber',
+    OBJECT_TYPE_IDS.DISK,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '容量',
+    'capacity',
+    OBJECT_TYPE_IDS.DISK,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(nextId(), '类型', 'diskType', OBJECT_TYPE_IDS.DISK, 'String', {
+    description: 'SSD/HDD/NVMe'
+  }),
+  createProperty(nextId(), '转速', 'rpm', OBJECT_TYPE_IDS.DISK, 'Integer', {
+    description: '单位:RPM,仅HDD'
+  }),
+  createProperty(
+    nextId(),
+    '所属阵列ID',
+    'arrayId',
+    OBJECT_TYPE_IDS.DISK,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '健康状态',
+    'healthStatus',
+    OBJECT_TYPE_IDS.DISK,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '温度',
+    'temperature',
+    OBJECT_TYPE_IDS.DISK,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '通电时间',
+    'powerOnHours',
+    OBJECT_TYPE_IDS.DISK,
+    'Integer',
+    { description: '单位:小时' }
+  ),
+  createProperty(
+    nextId(),
+    '读取次数',
+    'readCount',
+    OBJECT_TYPE_IDS.DISK,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '写入次数',
+    'writeCount',
+    OBJECT_TYPE_IDS.DISK,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '坏道数',
+    'badSectors',
+    OBJECT_TYPE_IDS.DISK,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '固件版本',
+    'firmwareVersion',
+    OBJECT_TYPE_IDS.DISK,
+    'String'
+  ),
+  createProperty(nextId(), '型号', 'model', OBJECT_TYPE_IDS.DISK, 'String'),
+  createProperty(nextId(), '厂商', 'vendor', OBJECT_TYPE_IDS.DISK, 'String'),
+  createProperty(
+    nextId(),
+    '购买日期',
+    'purchaseDate',
+    OBJECT_TYPE_IDS.DISK,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.DISK,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.DISK,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '备份容量',
+    'backupCapacity',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Integer',
+    { description: '单位:TB' }
+  ),
+  createProperty(
+    nextId(),
+    '已用容量',
+    'usedCapacity',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '保留策略',
+    'retentionPolicy',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'String',
+    { description: '保留天数/周数/月数' }
+  ),
+  createProperty(
+    nextId(),
+    '所属机房ID',
+    'dataCenterId',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '备份任务数',
+    'taskCount',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '最后备份时间',
+    'lastBackupTime',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '下次备份时间',
+    'nextBackupTime',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '备份成功率',
+    'successRate',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '数据去重',
+    'deduplication',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '压缩比',
+    'compressionRatio',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '加密',
+    'encryption',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '备份类型',
+    'backupType',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'String',
+    { description: '全量/增量/差异' }
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.BACKUP_SYSTEM,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '桶名称',
+    'bucketName',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '区域',
+    'region',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '容量',
+    'capacity',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '对象数量',
+    'objectCount',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '访问策略',
+    'accessPolicy',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String',
+    { description: 'private/public-read' }
+  ),
+  createProperty(
+    nextId(),
+    '版本控制',
+    'versioning',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '生命周期规则',
+    'lifecycleRules',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '跨域配置',
+    'corsConfig',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '存储类型',
+    'storageClass',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'String',
+    { description: 'Standard/IA/Archive' }
+  ),
+  createProperty(
+    nextId(),
+    '加密',
+    'encryption',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '访问日志',
+    'accessLogging',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.OBJECT_STORAGE,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '版本',
+    'version',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '监控目标数',
+    'targetCount',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '告警规则数',
+    'alertRuleCount',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '数据保留期',
+    'dataRetention',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer',
+    { description: '单位:天' }
+  ),
+  createProperty(
+    nextId(),
+    '采集间隔',
+    'collectionInterval',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer',
+    { description: '单位:秒' }
+  ),
+  createProperty(
+    nextId(),
+    '指标数量',
+    'metricCount',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '数据点数量',
+    'dataPointCount',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '告警通道',
+    'alertChannels',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'String',
+    { description: '邮件/短信/钉钉/微信' }
+  ),
+  createProperty(
+    nextId(),
+    '仪表盘数量',
+    'dashboardCount',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    'API地址',
+    'apiUrl',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '存储大小',
+    'storageSize',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Integer',
+    { description: '单位:GB' }
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.MONITORING_SYSTEM,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.ALERT_RULE, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '规则名称',
+    'ruleName',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '条件',
+    'condition',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '阈值',
+    'threshold',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '通知方式',
+    'notificationMethod',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '关联监控对象ID',
+    'monitoredObjectId',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '严重级别',
+    'severity',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'String',
+    { description: 'critical/warning/info' }
+  ),
+  createProperty(
+    nextId(),
+    '启用状态',
+    'enabled',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '触发次数',
+    'triggerCount',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '最后触发时间',
+    'lastTriggered',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '通知对象',
+    'recipients',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '静默期',
+    'silencePeriod',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Integer',
+    { description: '单位:分钟' }
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.ALERT_RULE,
+    'Timestamp'
+  ),
+
+  createProperty(nextId(), 'ID', 'id', OBJECT_TYPE_IDS.LOG_SYSTEM, 'String', {
+    isPrimaryKey: true,
+    required: true
+  }),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '日志来源',
+    'logSources',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '存储容量',
+    'storageSize',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Integer',
+    { description: '单位:TB' }
+  ),
+  createProperty(
+    nextId(),
+    '已用容量',
+    'usedStorage',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '索引数量',
+    'indexCount',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '日志条数',
+    'logCount',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '查询接口',
+    'queryInterface',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '保留策略',
+    'retentionPolicy',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '分片数量',
+    'shardCount',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '副本数量',
+    'replicaCount',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '日志级别',
+    'logLevels',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'String',
+    { description: 'DEBUG/INFO/WARN/ERROR' }
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.LOG_SYSTEM,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '配置项',
+    'configKey',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '配置值',
+    'configValue',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '版本号',
+    'version',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '所属系统ID',
+    'systemId',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '环境',
+    'environment',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String',
+    { description: 'dev/test/prod' }
+  ),
+  createProperty(
+    nextId(),
+    '配置组',
+    'configGroup',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '是否加密',
+    'encrypted',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新人',
+    'updatedBy',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '审批人',
+    'approvedBy',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '审批时间',
+    'approvedAt',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.CONFIG_MANAGEMENT,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '资产编号',
+    'assetNumber',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '资产类型',
+    'assetType',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '资产名称',
+    'assetName',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '购买日期',
+    'purchaseDate',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '购买金额',
+    'purchaseAmount',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '所属对象ID',
+    'relatedObjectId',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '供应商',
+    'supplier',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '序列号',
+    'serialNumber',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '保修期',
+    'warrantyPeriod',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Integer',
+    { description: '单位:月' }
+  ),
+  createProperty(
+    nextId(),
+    '保修到期日',
+    'warrantyExpiryDate',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '责任人',
+    'owner',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '部门',
+    'department',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '位置',
+    'location',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String',
+    { description: '在用/闲置/报废' }
+  ),
+  createProperty(
+    nextId(),
+    '折旧方式',
+    'depreciationMethod',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '残值',
+    'residualValue',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Double'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.ASSET_MANAGEMENT,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '版本',
+    'version',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '管理范围',
+    'managementScope',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '用户数',
+    'userCount',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '接入方式',
+    'accessMethod',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'String',
+    { description: 'SSO/LDAP/本地' }
+  ),
+  createProperty(
+    nextId(),
+    '授权到期日',
+    'licenseExpiryDate',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Date'
+  ),
+  createProperty(
+    nextId(),
+    '安全策略数',
+    'policyCount',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '威胁检测',
+    'threatDetection',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '审计日志',
+    'auditLog',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '双因子认证',
+    'twoFactorAuth',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Boolean'
+  ),
+  createProperty(
+    nextId(),
+    '访问控制列表',
+    'aclCount',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.SECURITY_MGMT,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '通知渠道',
+    'channels',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String',
+    { description: '邮件/短信/钉钉/微信' }
+  ),
+  createProperty(
+    nextId(),
+    '用户数',
+    'userCount',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '消息队列',
+    'messageQueue',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '发送成功率',
+    'successRate',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '今日发送量',
+    'todaySent',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '消息模板数',
+    'templateCount',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '限流策略',
+    'rateLimitPolicy',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '重试机制',
+    'retryMechanism',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.PERSONNEL_NOTIF,
+    'Timestamp'
+  ),
+
+  createProperty(
+    nextId(),
+    'ID',
+    'id',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'String',
+    { isPrimaryKey: true, required: true }
+  ),
+  createProperty(
+    nextId(),
+    '系统名称',
+    'systemName',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'String',
+    { isTitle: true }
+  ),
+  createProperty(
+    nextId(),
+    '工单数量',
+    'ticketCount',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '待处理工单',
+    'pendingTickets',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '处理中工单',
+    'inProgressTickets',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '已完成工单',
+    'completedTickets',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '处理人员数',
+    'staffCount',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    'SLA达标率',
+    'slaCompliance',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Double',
+    { description: '单位:%' }
+  ),
+  createProperty(
+    nextId(),
+    '平均响应时间',
+    'avgResponseTime',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer',
+    { description: '单位:分钟' }
+  ),
+  createProperty(
+    nextId(),
+    '平均解决时间',
+    'avgResolutionTime',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer',
+    { description: '单位:小时' }
+  ),
+  createProperty(
+    nextId(),
+    '集成接口',
+    'integrations',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '知识库文章数',
+    'kbArticleCount',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Integer'
+  ),
+  createProperty(
+    nextId(),
+    '状态',
+    'status',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'String'
+  ),
+  createProperty(
+    nextId(),
+    '创建时间',
+    'createdAt',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Timestamp'
+  ),
+  createProperty(
+    nextId(),
+    '更新时间',
+    'updatedAt',
+    OBJECT_TYPE_IDS.IT_MAINTENANCE,
+    'Timestamp'
+  )
 ];
 
 export function getOntologyProperties(kind: ScenarioKind = 'normal') {
@@ -130,7 +4170,7 @@ export function getOntologyProperties(kind: ScenarioKind = 'normal') {
   if (kind === 'empty') {
     return { items: [] as OntologyProperty[], total: 0 };
   }
-  return { items: baseProperties, total: baseProperties.length };
+  return { items: allProperties, total: allProperties.length };
 }
 
 export function getOntologyPropertyById(
@@ -143,6 +4183,24 @@ export function getOntologyPropertyById(
   if (kind === 'empty') {
     return { property: null };
   }
-  const property = baseProperties.find((p) => p.id === id) ?? null;
+  const property = allProperties.find((p) => p.id === id) ?? null;
   return { property };
+}
+
+export function getPropertiesByObjectTypeId(
+  objectTypeId: string,
+  kind: ScenarioKind = 'normal'
+) {
+  if (kind === 'error') {
+    return { error: { message: 'Failed to load properties.' } };
+  }
+  if (kind === 'empty') {
+    return { items: [] as OntologyProperty[], total: 0 };
+  }
+  const filtered = allProperties.filter((p) => p.objectTypeId === objectTypeId);
+  return { items: filtered, total: filtered.length };
+}
+
+export function getObjectTypeHasProperties(objectTypeId: string): boolean {
+  return allProperties.some((p) => p.objectTypeId === objectTypeId);
 }

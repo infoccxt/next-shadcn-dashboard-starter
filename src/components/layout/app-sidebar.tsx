@@ -25,6 +25,7 @@ import { navGroups } from '@/config/nav-config';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useOrganization, useUser } from '@clerk/nextjs';
 import { useFilteredNavItems } from '@/hooks/use-nav';
+import { useSidebar } from '@/components/ui/sidebar';
 import {
   IconBell,
   IconChevronsDown,
@@ -44,13 +45,26 @@ import { LanguageSwitcher } from './language-switcher';
 import { ThemeSelector } from '../theme-selector';
 import { ModeToggle } from './ThemeToggle/theme-toggle';
 
+const isClerkEnabled =
+  typeof window !== 'undefined' &&
+  ['clerk', 'both'].includes(process.env.NEXT_PUBLIC_AUTH_MODE || 'password');
+
 export default function AppSidebar() {
   const pathname = usePathname();
   const { isOpen } = useMediaQuery();
-  const { user } = useUser();
-  const { organization } = useOrganization();
+
+  let user: any = null;
+  let organization: any = null;
+  if (isClerkEnabled) {
+    const userData = useUser();
+    const orgData = useOrganization();
+    user = userData.user ?? null;
+    organization = orgData.organization ?? null;
+  }
+
   const router = useRouter();
   const { t } = useI18n();
+  const { state } = useSidebar();
   const businessGroup = navGroups.find((g) => g.key === 'business');
   const templatesGroup = navGroups.find((g) => g.key === 'templates');
   const showUserMenu = !!user;
@@ -89,6 +103,11 @@ export default function AppSidebar() {
                   const Icon = item.icon ? Icons[item.icon] : Icons.logo;
                   const isActive = pathname === item.url;
                   const label = item.label ? t(item.label) : item.title;
+                  const shortLabelKey = item.label
+                    ? `${item.label}Short`
+                    : null;
+                  const shortLabel = shortLabelKey ? t(shortLabelKey) : label;
+                  const isCollapsed = state === 'collapsed';
 
                   return (
                     <SidebarMenuItem key={item.title}>
@@ -96,10 +115,22 @@ export default function AppSidebar() {
                         asChild
                         tooltip={label}
                         isActive={isActive}
+                        className='group-data-[collapsible=icon]:!flex group-data-[collapsible=icon]:!justify-center group-data-[collapsible=icon]:[&>span]:!not-sr-only'
                       >
-                        <Link href={item.url}>
-                          <Icon />
-                          <span>{label}</span>
+                        <Link
+                          href={item.url}
+                          className='!flex !w-full !items-center group-data-[collapsible=icon]:!justify-center'
+                        >
+                          {isCollapsed ? (
+                            <span className='text-[11px] leading-tight font-medium'>
+                              {shortLabel}
+                            </span>
+                          ) : (
+                            <>
+                              <Icon />
+                              <span>{label}</span>
+                            </>
+                          )}
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -127,8 +158,12 @@ export default function AppSidebar() {
                         asChild
                         tooltip={label}
                         isActive={isActive}
+                        className='group-data-[collapsible=icon]:!flex group-data-[collapsible=icon]:!justify-center'
                       >
-                        <Link href={item.url}>
+                        <Link
+                          href={item.url}
+                          className='!flex !w-full !items-center group-data-[collapsible=icon]:!justify-center'
+                        >
                           <Icon />
                           <span>{label}</span>
                         </Link>
@@ -144,11 +179,9 @@ export default function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className='flex flex-col gap-2 py-2'>
-              <div className='flex items-center justify-center'>
+            <div className='flex w-full flex-col gap-2 px-2 py-2 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-1'>
+              <div className='flex items-center justify-center gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1.5'>
                 <LanguageSwitcher />
-              </div>
-              <div className='flex items-center justify-center gap-2 group-data-[collapsible=icon]:flex-col'>
                 <ModeToggle />
                 <ThemeSelector />
               </div>
@@ -160,14 +193,14 @@ export default function AppSidebar() {
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
                     size='lg'
-                    className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+                    className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:!justify-center group-data-[collapsible=icon]:[&_.grid]:hidden'
                   >
                     <UserAvatarProfile
                       className='h-8 w-8 rounded-lg'
                       showInfo
                       user={user}
                     />
-                    <IconChevronsDown className='ml-auto size-4' />
+                    <IconChevronsDown className='ml-auto size-4 group-data-[collapsible=icon]:hidden' />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent

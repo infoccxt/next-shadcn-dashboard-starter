@@ -22,31 +22,15 @@ export function LinkTypeOverviewTab({ linkType }: LinkTypeOverviewTabProps) {
 
   return (
     <div className='flex flex-col space-y-6'>
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr,300px]'>
-        <div className='bg-card border-border h-full rounded-lg border p-4'>
-          <DetailList>
+      <div className='grid grid-cols-12 gap-6'>
+        <div className='bg-card border-border col-span-8 flex h-full flex-col rounded-lg border p-4'>
+          <div className='grid grid-cols-2 gap-x-8 gap-y-3'>
             <DetailItem
-              label={t('Link Type Name', '连接类型名称')}
+              label={t('Chinese Name', '中文名称')}
               value={linkType.name}
             />
             <DetailItem
-              label={t('Direction', '方向')}
-              value={
-                <div className='flex items-center gap-2'>
-                  <RelationshipVisualIcon
-                    type={linkType.cardinality}
-                    className='h-4 w-4'
-                  />
-                  <span>{linkType.cardinality}</span>
-                </div>
-              }
-            />
-            <DetailItem
-              label={t('Ontology', '本体')}
-              value='Ontologize Public Ontology'
-            />
-            <DetailItem
-              label={t('API Name', 'API 名称')}
+              label={t('English Identifier (API Name)', '英文标识（API 名称）')}
               value={<span className='font-mono'>{linkType.apiName}</span>}
             />
             <DetailItem
@@ -65,23 +49,34 @@ export function LinkTypeOverviewTab({ linkType }: LinkTypeOverviewTabProps) {
               }
             />
             <DetailItem
+              label={t('Direction', '方向')}
+              value={
+                <div className='flex items-center gap-2'>
+                  <RelationshipVisualIcon
+                    type={linkType.cardinality}
+                    className='h-4 w-4'
+                  />
+                  <span>{linkType.cardinality}</span>
+                </div>
+              }
+            />
+            {linkType.description && (
+              <div className='col-span-2'>
+                <DetailItem
+                  label={t('Description', '描述')}
+                  value={linkType.description}
+                />
+              </div>
+            )}
+            <DetailItem
               label={t('Created', '创建时间')}
               value={new Date(linkType.createdAt).toLocaleDateString()}
             />
             <DetailItem label={t('Last Modified', '最后修改')} value='—' />
-            <DetailItem label={t('Data Updated', '数据更新')} value='—' />
-            <DetailItem
-              label={t('Notes', '备注')}
-              value={
-                <span className='text-muted-foreground text-xs italic'>
-                  {t('No notes', '无备注')}
-                </span>
-              }
-            />
-          </DetailList>
+          </div>
         </div>
 
-        <div className='bg-destructive/10 border-destructive/20 flex h-full flex-col rounded-lg border p-4'>
+        <div className='bg-destructive/10 border-destructive/20 col-span-4 flex h-full flex-col rounded-lg border p-4'>
           <p className='text-destructive mb-3 text-xs font-semibold'>
             {t('Phase 1 - Not Implemented', '第一期不实现')}
           </p>

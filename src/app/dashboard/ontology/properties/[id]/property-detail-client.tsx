@@ -1,7 +1,6 @@
 'use client';
 
 import { PageContainer } from '@/components/shared/PageContainer';
-import { PageHeader } from '@/components/shared/PageHeader';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -22,11 +21,6 @@ export function PropertyDetailClient({
 
   return (
     <PageContainer scrollable={false} className='overflow-visible'>
-      <PageHeader
-        title={property.name}
-        description={`${property.objectType} · ${property.type}`}
-      />
-
       <div className='grid gap-4 md:grid-cols-3'>
         <Card>
           <CardHeader className='pb-3'>
@@ -57,7 +51,7 @@ export function PropertyDetailClient({
             </CardTitle>
           </CardHeader>
           <CardContent className='text-foreground text-sm font-semibold'>
-            {property.type}
+            {property.dataType}
           </CardContent>
         </Card>
       </div>
@@ -97,7 +91,7 @@ export function PropertyDetailClient({
                   <label className='text-muted-foreground mb-1 block text-xs font-semibold'>
                     Data Type
                   </label>
-                  <p className='text-foreground text-sm'>{property.type}</p>
+                  <p className='text-foreground text-sm'>{property.dataType}</p>
                 </div>
 
                 <div>

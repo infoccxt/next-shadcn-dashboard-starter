@@ -6,6 +6,7 @@ import { DataTablePagination } from '@/components/ui/table/data-table-pagination
 import { DataTableViewOptions } from '@/components/ui/table/data-table-view-options';
 import { Input } from '@/components/ui/input';
 import {
+  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -49,7 +50,7 @@ export function ObjectTypesTable<TData, TValue>({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 10
+    pageSize: 20
   });
 
   const isManualPagination = typeof totalItems === 'number';
@@ -89,7 +90,7 @@ export function ObjectTypesTable<TData, TValue>({
       {showToolbar ? (
         <div className='flex w-full flex-wrap items-center gap-2'>
           <Input
-            placeholder={t('ontology.objectTypes.columns.name')}
+            placeholder={t('ontology.objectTypes.searchPlaceholder')}
             className='h-9 min-w-56 flex-1'
             value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
             onChange={(event) =>
@@ -102,8 +103,8 @@ export function ObjectTypesTable<TData, TValue>({
         </div>
       ) : null}
 
-      <div className='w-full flex-1 overflow-x-auto rounded-lg border'>
-        <table data-slot='table' className='w-full caption-bottom text-sm'>
+      <div className='bg-card overflow-hidden rounded-lg border shadow-sm'>
+        <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -155,11 +156,11 @@ export function ObjectTypesTable<TData, TValue>({
               </TableRow>
             )}
           </TableBody>
-        </table>
+        </Table>
       </div>
 
-      <div className='bg-background sticky bottom-0'>
-        <DataTablePagination table={table} className='overflow-visible' />
+      <div className='px-2'>
+        <DataTablePagination table={table} />
       </div>
     </div>
   );

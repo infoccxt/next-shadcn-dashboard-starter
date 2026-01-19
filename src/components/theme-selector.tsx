@@ -64,21 +64,16 @@ export function ThemeSelector() {
       <Select value={activeTheme} onValueChange={setActiveTheme}>
         <SelectTrigger
           id='theme-selector'
-          className='justify-start group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0 *:data-[slot=select-value]:w-12 group-data-[collapsible=icon]:[&>svg]:hidden'
+          className='h-8 justify-start shadow-none group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:[&>*:not(svg:first-child)]:hidden group-data-[collapsible=icon]:[&>svg:last-child]:hidden'
         >
-          <span className='text-muted-foreground hidden group-data-[collapsible=icon]:flex'>
-            <PaletteIcon className='size-4' aria-hidden='true' />
-          </span>
-          <span className='text-muted-foreground hidden group-data-[collapsible=icon]:hidden sm:block'>
+          <PaletteIcon className='size-4 shrink-0' aria-hidden='true' />
+          <span className='text-muted-foreground hidden sm:block'>
             {t('header.selectTheme')}:
           </span>
-          <span className='text-muted-foreground block group-data-[collapsible=icon]:hidden sm:hidden'>
+          <span className='text-muted-foreground block sm:hidden'>
             {t('header.theme')}
           </span>
-          <SelectValue
-            placeholder={t('header.selectTheme')}
-            className='group-data-[collapsible=icon]:hidden'
-          />
+          <SelectValue placeholder={t('header.selectTheme')} />
         </SelectTrigger>
         <SelectContent align='end'>
           <SelectGroup>

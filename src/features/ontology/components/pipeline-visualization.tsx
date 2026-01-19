@@ -314,7 +314,7 @@ export function PipelineVisualization({
           </button>
         </div>
 
-        <div className='scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent flex-1 overflow-x-auto'>
+        <div className='flex-1'>
           <div
             className='relative'
             style={{

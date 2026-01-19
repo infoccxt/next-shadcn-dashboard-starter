@@ -576,7 +576,7 @@ export default function DataSourceDetailClient({
                         onChange={() => setBasicInfoDirty(true)}
                         placeholder='请输入中文名称'
                         className={cn(
-                          'h-8 text-sm',
+                          'h-9 text-sm',
                           currentTable?.aiGeneratedData &&
                             'border-purple-500 bg-purple-50/50 focus-visible:ring-purple-500 dark:bg-purple-950/30'
                         )}
@@ -596,7 +596,7 @@ export default function DataSourceDetailClient({
                         onChange={() => setBasicInfoDirty(true)}
                         placeholder='请输入英文标识'
                         className={cn(
-                          'h-8 text-sm',
+                          'h-9 text-sm',
                           currentTable?.aiGeneratedData &&
                             'border-purple-500 bg-purple-50/50 focus-visible:ring-purple-500 dark:bg-purple-950/30'
                         )}
@@ -784,7 +784,7 @@ export default function DataSourceDetailClient({
                             <TableCell className='text-muted-foreground py-2 align-middle font-mono text-xs'>
                               {field.type}
                             </TableCell>
-                            <TableCell className='py-2 align-middle'>
+                            <TableCell className='align-middle'>
                               <Input
                                 value={attributeValue}
                                 onChange={(e) => {
@@ -801,13 +801,13 @@ export default function DataSourceDetailClient({
                                 }}
                                 placeholder='请输入属性'
                                 className={cn(
-                                  'h-9 py-2 text-sm',
+                                  'h-9 text-sm',
                                   hasAIData &&
                                     'border-purple-500 bg-purple-50/50 focus-visible:ring-purple-500 dark:bg-purple-950/30'
                                 )}
                               />
                             </TableCell>
-                            <TableCell className='py-2 align-middle'>
+                            <TableCell className='align-middle'>
                               <Select
                                 value={aiField?.attributeType || ''}
                                 onValueChange={() => setFieldsListDirty(true)}
@@ -837,19 +837,19 @@ export default function DataSourceDetailClient({
                                 </SelectContent>
                               </Select>
                             </TableCell>
-                            <TableCell className='py-2 align-middle'>
+                            <TableCell className='align-middle'>
                               <Input
                                 defaultValue={aiField?.chineseName || ''}
                                 onChange={() => setFieldsListDirty(true)}
                                 placeholder='请输入中文名称'
                                 className={cn(
-                                  'h-9 py-2 text-sm',
+                                  'h-9 text-sm',
                                   hasAIData &&
                                     'border-purple-500 bg-purple-50/50 focus-visible:ring-purple-500 dark:bg-purple-950/30'
                                 )}
                               />
                             </TableCell>
-                            <TableCell className='py-2 align-middle'>
+                            <TableCell className='align-middle'>
                               <Input
                                 value={englishIdValue}
                                 onChange={(e) => {
@@ -861,19 +861,19 @@ export default function DataSourceDetailClient({
                                 }}
                                 placeholder='请输入英文标识'
                                 className={cn(
-                                  'h-9 py-2 text-sm',
+                                  'h-9 text-sm',
                                   hasAIData &&
                                     'border-purple-500 bg-purple-50/50 focus-visible:ring-purple-500 dark:bg-purple-950/30'
                                 )}
                               />
                             </TableCell>
-                            <TableCell className='py-2 align-middle'>
+                            <TableCell className='align-middle'>
                               <Input
                                 defaultValue={aiField?.description || ''}
                                 onChange={() => setFieldsListDirty(true)}
                                 placeholder='请输入描述'
                                 className={cn(
-                                  'h-9 py-2 text-sm',
+                                  'h-9 text-sm',
                                   hasAIData &&
                                     'border-purple-500 bg-purple-50/50 focus-visible:ring-purple-500 dark:bg-purple-950/30'
                                 )}

@@ -8,7 +8,6 @@ import { createActionTypeColumns } from '@/features/ontology/components/action-t
 import { getOntologyActionTypes, getOntologyNavCounts } from '@/mocks/ontology';
 import { useQueryState } from 'nuqs';
 import { PageContainer } from '@/components/shared/PageContainer';
-import { PageHeader } from '@/components/shared/PageHeader';
 import { OntologySidebar } from '@/features/ontology/components/OntologySidebar';
 import { ErrorState } from '@/components/shared/ErrorState';
 
@@ -27,17 +26,13 @@ export default function ActionTypesListClient() {
 
   return (
     <PageContainer sidebar={<OntologySidebar counts={counts} />}>
-      <PageHeader
-        title={t('ontology.actionTypes.title')}
-        description={t('ontology.actionTypes.description')}
-        right={
-          <Button
-            onClick={() => router.push('/dashboard/ontology/action-types/new')}
-          >
-            {t('ontology.actionTypes.newButton')}
-          </Button>
-        }
-      />
+      <div className='mb-2 flex items-center justify-start gap-2'>
+        <Button
+          onClick={() => router.push('/dashboard/ontology/action-types/new')}
+        >
+          新建动作类型
+        </Button>
+      </div>
 
       {'error' in result ? (
         <ErrorState message={t('ontology.actionTypes.error', '加载失败')} />

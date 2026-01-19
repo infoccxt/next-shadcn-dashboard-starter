@@ -7,6 +7,12 @@ export { mockFunctions, getOntologyFunctions } from './functions';
 export { mockAttributes } from './attributes';
 export { mockGroups, getOntologyGroups } from './groups';
 export { mockObjects, getOntologyObjects } from './objects';
+export { getObjectInstancesByType } from './object-instances';
 
 export type { OntologyProperty } from './properties';
-export { getOntologyProperties, getOntologyPropertyById } from './properties';
+export {
+  getOntologyProperties,
+  getOntologyPropertyById,
+  getPropertiesByObjectTypeId,
+  getObjectTypeHasProperties
+} from './properties';

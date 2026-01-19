@@ -1,6 +1,10 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import {
+  TableBadge,
+  TablePrimaryText,
+  TableTechId
+} from '@/components/shared/table-styles';
 import { DataTableColumnHeader } from '@/components/ui/table/data-table-column-header';
 import { useI18n } from '@/components/shared/i18n-provider';
 import { Attribute } from '@/features/ontology/types';
@@ -8,25 +12,13 @@ import { Column, ColumnDef } from '@tanstack/react-table';
 
 function SortableHeader<TData>({
   column,
-  labelKey,
-  defaultTitle
+  labelKey
 }: {
   column: Column<TData, unknown>;
   labelKey: string;
-  defaultTitle: string;
 }) {
   const { t } = useI18n();
-  return (
-    <DataTableColumnHeader column={column} title={t(labelKey, defaultTitle)} />
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge variant={status === 'Active' ? 'secondary' : 'outline'}>
-      {status}
-    </Badge>
-  );
+  return <DataTableColumnHeader column={column} title={t(labelKey)} />;
 }
 
 export const createPropertyColumns = (
@@ -36,16 +28,16 @@ export const createPropertyColumns = (
     id: 'name',
     accessorKey: 'name',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Name' defaultTitle='名称' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.name'
+      />
     ),
     cell: ({ row, cell }) => {
       return (
-        <button
-          onClick={() => onRowClick?.(row.original.id)}
-          className='hover:text-primary flex items-center gap-2 text-left'
-        >
-          <span className='text-sm font-medium'>{cell.getValue<string>()}</span>
-        </button>
+        <TablePrimaryText onClick={() => onRowClick?.(row.original.id)}>
+          {cell.getValue<string>()}
+        </TablePrimaryText>
       );
     }
   },
@@ -55,29 +47,32 @@ export const createPropertyColumns = (
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='API Name'
-        defaultTitle='API 名称'
+        labelKey='ontology.properties.columns.apiName'
       />
     ),
-    cell: ({ cell }) => (
-      <span className='font-mono text-sm'>{cell.getValue<string>()}</span>
-    )
+    cell: ({ cell }) => <TableTechId>{cell.getValue<string>()}</TableTechId>
   },
   {
     id: 'dataType',
     accessorKey: 'dataType',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Type' defaultTitle='类型' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.type'
+      />
     ),
     cell: ({ cell }) => (
-      <Badge variant='outline'>{cell.getValue<string>()}</Badge>
+      <TableBadge variant='default'>{cell.getValue<string>()}</TableBadge>
     )
   },
   {
     id: 'required',
     accessorKey: 'required',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Required' defaultTitle='必填' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.required'
+      />
     ),
     cell: ({ cell }) => (
       <span className='text-sm'>{cell.getValue<boolean>() ? '是' : '否'}</span>
@@ -89,18 +84,30 @@ export const createPropertyColumns = (
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        labelKey='Primary Key'
-        defaultTitle='主键'
+        labelKey='ontology.properties.columns.primaryKey'
       />
     ),
-    cell: ({ cell }) => (cell.getValue<boolean>() ? <Badge>PK</Badge> : null)
+    cell: ({ cell }) =>
+      cell.getValue<boolean>() ? (
+        <TableBadge variant='default'>PK</TableBadge>
+      ) : null
   },
   {
     id: 'status',
     accessorKey: 'status',
     header: ({ column }) => (
-      <SortableHeader column={column} labelKey='Status' defaultTitle='状态' />
+      <SortableHeader
+        column={column}
+        labelKey='ontology.properties.columns.status'
+      />
     ),
-    cell: ({ cell }) => <StatusBadge status={cell.getValue<string>()} />
+    cell: ({ cell }) => {
+      const status = cell.getValue<string>();
+      return (
+        <TableBadge variant={status === 'Active' ? 'active' : 'inactive'}>
+          {status}
+        </TableBadge>
+      );
+    }
   }
 ];

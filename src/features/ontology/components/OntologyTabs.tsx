@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useI18n } from '@/components/shared/i18n-provider';
 import {
-  HomeIcon,
   CubeIcon,
   RectangleGroupIcon,
   LinkIcon,
@@ -14,13 +13,6 @@ import {
 import { cn } from '@/lib/utils';
 
 const NAV_ITEMS = [
-  {
-    id: 'home',
-    labelKey: 'Home',
-    defaultLabel: '首页',
-    href: '/dashboard/ontology/home',
-    icon: HomeIcon
-  },
   {
     id: 'object-types',
     labelKey: 'Object types',
@@ -71,7 +63,7 @@ export function OntologyNav({ counts }: { counts?: OntologyNavCounts }) {
   };
 
   return (
-    <nav className='bg-card border-border flex w-56 flex-col gap-1 rounded-lg border p-3'>
+    <nav className='bg-card border-border flex w-full flex-col gap-1 rounded-lg border p-3'>
       {NAV_ITEMS.map((item) => {
         const Icon = item.icon;
         const active = isActive(item.href);
