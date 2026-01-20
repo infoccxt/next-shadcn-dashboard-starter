@@ -2,11 +2,7 @@ name = "my-saas"
 compatibility_date = "2024-01-01"
 pages_build_output_dir = ".vercel/output/static"
 
-[env.production]
-name = "my-saas"
-
-[env.production.vars]
+[vars]
 AUTH_MODE = "password"
 NEXT_PUBLIC_AUTH_MODE = "password"
 NEXT_PUBLIC_SENTRY_DISABLED = "true"
-NODE_VERSION = "20"
